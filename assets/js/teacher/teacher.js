@@ -3,66 +3,80 @@
    Monitoring aktivitas quiz siswa
    ============================================ */
 
-import { getCurrentUser, clearCurrentUser, getAllQuizResults } from '../utils/auth.js';
+import { getCurrentUser, clearCurrentUser, getAllQuizResults } from '../utils/storage.js';
 import { getAllStudents } from '../data/users.js';
 import { modules, getSubModuleById } from '../data/modules.js';
 
 let currentUser = null;
+let allStudents = [];
 let allResults = [];
 let filteredResults = [];
 
 // Init
-function init() {
+async function init() {
     currentUser = getCurrentUser();
-    
+
     // Redirect jika belum login atau bukan guru
     if (!currentUser || currentUser.role !== 'teacher') {
         window.location.href = 'index.html';
         return;
     }
-    
+
     // Set nama user di header
-    document.getElementById('teacher-name').textContent = currentUser.name.toUpperCase();
-    
-    // Load data
-    loadActivityLog();
+    const teacherNameEl = document.getElementById('teacher-name');
+    if (teacherNameEl) {
+        teacherNameEl.textContent = currentUser.name.toUpperCase();
+    }
+
+    allStudents = await getAllStudents();
     populateFilters();
+    await loadActivityLog();
+
+    document.getElementById('student-filter')?.addEventListener('change', window.applyFilter);
+    document.getElementById('module-filter')?.addEventListener('change', window.applyFilter);
+    document.querySelector('.filter-btn')?.addEventListener('click', window.applyFilter);
 }
 
 // Load activity log
-function loadActivityLog() {
-    allResults = getAllQuizResults();
+async function loadActivityLog() {
+    const data = await getAllQuizResults();
+    allResults = Array.isArray(data) ? data : [];
     filteredResults = [...allResults];
-    
+
     renderActivityTable();
 }
 
 // Populate filter dropdowns
 function populateFilters() {
-    const students = getAllStudents();
     const studentFilter = document.getElementById('student-filter');
-    
-    students.forEach(student => {
-        const option = document.createElement('option');
-        option.value = student.id;
-        option.textContent = student.name;
-        studentFilter.appendChild(option);
-    });
-    
-    // Populate module filter
     const moduleFilter = document.getElementById('module-filter');
-    modules.forEach(module => {
-        const option = document.createElement('option');
-        option.value = module.id;
-        option.textContent = module.title;
-        moduleFilter.appendChild(option);
-    });
+
+    if (studentFilter) {
+        studentFilter.innerHTML = '<option value="all">Semua siswa</option>';
+        (Array.isArray(allStudents) ? allStudents : []).forEach(student => {
+            const option = document.createElement('option');
+            option.value = student.id;
+            option.textContent = student.name;
+            studentFilter.appendChild(option);
+        });
+    }
+
+    if (moduleFilter) {
+        moduleFilter.innerHTML = '<option value="all">Semua kelas</option>';
+        modules.forEach(module => {
+            const option = document.createElement('option');
+            option.value = module.id;
+            option.textContent = module.title;
+            moduleFilter.appendChild(option);
+        });
+    }
 }
 
 // Render activity table
 function renderActivityTable() {
     const tbody = document.getElementById('activity-body');
-    
+    if (!tbody) return;
+
     if (filteredResults.length === 0) {
         tbody.innerHTML = `
             <tr>
@@ -74,31 +88,40 @@ function renderActivityTable() {
         `;
         return;
     }
-    
-    // Sort by timestamp (newest first)
-    const sortedResults = [...filteredResults].sort((a, b) => 
-        new Date(b.timestamp) - new Date(a.timestamp)
+
+    // Sort by complete_at (newest first)
+    const sortedResults = [...filteredResults].sort((a, b) =>
+        new Date(b.complete_at || b.timestamp || 0) - new Date(a.complete_at || a.timestamp || 0)
     );
-    
+
     tbody.innerHTML = sortedResults.map(result => {
-        const student = getAllStudents().find(s => s.id === result.studentId);
-        const module = modules.find(m => m.id === result.moduleId);
-        const subModule = getSubModuleById(result.moduleId, result.subModuleId);
-        const date = new Date(result.timestamp);
-        
+        const userId = Number(result.user_id ?? result.studentId);
+        const moduleId = Number(result.module_id ?? result.moduleId);
+        const subModuleId = Number(result.sub_module_id ?? result.subModuleId);
+
+        const student = (Array.isArray(allStudents) ? allStudents : []).find(
+            s => Number(s.id) === userId
+        );
+        const module = modules.find(m => Number(m.id) === moduleId);
+        const subModule = getSubModuleById(moduleId, subModuleId);
+        const date = new Date(result.complete_at || result.timestamp || 0);
+        const score = Number(result.quiz_score ?? result.score ?? 0);
+        const totalQuestions = result.totalQuestions ?? subModule?.quiz?.length;
+        const scoreText = totalQuestions ? `${score}/${totalQuestions}` : `${score}`;
+
         return `
             <tr>
-                <td data-label="Siswa">${student ? student.name : 'Unknown'}</td>
-                <td data-label="Modul">${module ? module.title : 'Unknown'}</td>
-                <td data-label="Sub Bab">${subModule ? subModule.title : 'Unknown'}</td>
-                <td data-label="Quiz">Quiz ${result.subModuleId}</td>
-                <td data-label="Skor">${result.score}/${result.totalQuestions}</td>
+                <td data-label="Siswa">${student ? student.name : `User #${userId}`}</td>
+                <td data-label="Modul">${module ? module.title : `Modul ${moduleId}`}</td>
+                <td data-label="Sub Bab">${subModule ? subModule.title : `Sub Bab ${subModuleId}`}</td>
+                <td data-label="Quiz">Quiz ${subModuleId}</td>
+                <td data-label="Skor">${scoreText}</td>
                 <td data-label="Status">
                     <span class="status-${result.passed ? 'passed' : 'failed'}">
                         ${result.passed ? '✓ Lulus' : '✗ Tidak Lulus'}
                     </span>
                 </td>
-                <td data-label="Waktu">${formatDate(date)}</td>
+                <td data-label="Waktu">${isNaN(date.getTime()) ? '-' : formatDate(date)}</td>
             </tr>
         `;
     }).join('');
@@ -106,15 +129,17 @@ function renderActivityTable() {
 
 // Apply filters
 window.applyFilter = function() {
-    const studentId = parseInt(document.getElementById('student-filter').value);
-    const moduleId = parseInt(document.getElementById('module-filter').value);
-    
+    const studentVal = document.getElementById('student-filter')?.value ?? 'all';
+    const moduleVal = document.getElementById('module-filter')?.value ?? 'all';
+
     filteredResults = allResults.filter(result => {
-        const matchStudent = isNaN(studentId) || result.studentId === studentId;
-        const matchModule = isNaN(moduleId) || result.moduleId === moduleId;
+        const resUserId = Number(result.user_id ?? result.studentId);
+        const resModuleId = Number(result.module_id ?? result.moduleId);
+        const matchStudent = studentVal === 'all' || studentVal === '' || resUserId === Number(studentVal);
+        const matchModule = moduleVal === 'all' || moduleVal === '' || resModuleId === Number(moduleVal);
         return matchStudent && matchModule;
     });
-    
+
     renderActivityTable();
 };
 
@@ -132,11 +157,9 @@ function formatDate(date) {
 
 // Logout function
 window.logout = function() {
-    if (confirm('Yakin ingin keluar?')) {
-        clearCurrentUser();
-        window.location.href = 'index.html';
-    }
+    clearCurrentUser();
+    window.location.href = 'login.html';
 };
 
 // Start app
-init();
+document.addEventListener('DOMContentLoaded', init);

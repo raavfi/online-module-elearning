@@ -76,25 +76,27 @@
         <!-- DATA LOG CARD -->
         <section class="data-card">
             <div class="data-title">Data Log Aktivitas</div>
-            <!-- TABLE (HIDDEN BY DEFAULT) -->
-            <table id="activity-table" class="result-table">
-                <thead>
-                    <tr>
-                        <th>Siswa</th>
-                        <th>Modul</th>
-                        <th>Sub Bab</th>
-                        <th>Quiz</th>
-                        <th>Nilai</th>
-                        <th>Status</th>
-                        <th>Waktu</th>
-                    </tr>
-                </thead>
-                <tbody id="activity-body"></tbody>
-            </table>
+            <!-- TABLE WRAPPER (RESPONSIVE SCROLL) -->
+            <div class="table-responsive">
+                <table id="activity-table" class="result-table">
+                    <thead>
+                        <tr>
+                            <th>Siswa</th>
+                            <th>Modul</th>
+                            <th>Sub Bab</th>
+                            <th>Quiz</th>
+                            <th>Nilai</th>
+                            <th>Status</th>
+                            <th>Waktu</th>
+                        </tr>
+                    </thead>
+                    <tbody id="activity-body"></tbody>
+                </table>
+            </div>
         </section>
     </main>
 
-    <script type="module" src="assets/js/teacher/teacher.js"></script>
+    <script type="module" src="assets/js/teacher/teacher.js?v=2"></script>
 </body>
 
 </html>

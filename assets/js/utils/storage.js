@@ -1,143 +1,243 @@
 /* ============================================
-   STORAGE.JS - LocalStorage utility functions
-   Mengelola data progress siswa
+   STORAGE.JS - SessionStorage + Supabase Sync
+   Mengelola data progress siswa (session-based)
    ============================================ */
+
+import { supabase } from './supabase.js';
 
 const STORAGE_KEYS = {
     CURRENT_USER: 'lms_current_user',
-    USERS: 'lms_users',
-    CREDENTIALS: 'lms_credentials',
+    CURRENT_USER_ID: 'lms_current_user_id',
     STUDENT_PROGRESS: 'lms_student_progress',
     QUIZ_RESULTS: 'lms_quiz_results'
 };
 
-// ===== USER MANAGEMENT =====
-
 export function saveCurrentUser(user) {
-    localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(user));
+    sessionStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(user));
+    sessionStorage.setItem(STORAGE_KEYS.CURRENT_USER_ID, user.id);
 }
 
 export function getCurrentUser() {
-    const userStr = localStorage.getItem(STORAGE_KEYS.CURRENT_USER);
+    const userStr = sessionStorage.getItem(STORAGE_KEYS.CURRENT_USER);
     return userStr ? JSON.parse(userStr) : null;
 }
 
 export function clearCurrentUser() {
-    localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
+    sessionStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
+    sessionStorage.removeItem(STORAGE_KEYS.CURRENT_USER_ID);
 }
 
-export function getRegisteredUsers() {
-    const usersStr = localStorage.getItem(STORAGE_KEYS.USERS);
-    return usersStr ? JSON.parse(usersStr) : [];
+export function getCurrentUserId() {
+    return sessionStorage.getItem(STORAGE_KEYS.CURRENT_USER_ID);
 }
 
-export function saveRegisteredUsers(users) {
-    localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+// ===== PROGRESS (supabase sync) =====
+
+export async function getStudentProgress(studentId, modules) {
+    try {
+        const { data: progressData, error } = await supabase
+            .from('progress')
+            .select('*')
+            .eq('user_id', studentId);
+        
+        if (error) throw error;
+        
+        const progressMap = {};
+        if (progressData) {
+            progressData.forEach(p => {
+                if (!progressMap[p.module_id]) {
+                    progressMap[p.module_id] = [];
+                }
+                progressMap[p.module_id].push(p.sub_module_id);
+            });
+        }
+        
+        // Cache ke sessionStorage
+        const progressStr = sessionStorage.getItem(STORAGE_KEYS.STUDENT_PROGRESS);
+        const sessionMap = progressStr ? JSON.parse(progressStr) : {};
+        sessionMap[studentId] = progressMap;
+        sessionStorage.setItem(STORAGE_KEYS.STUDENT_PROGRESS, JSON.stringify(sessionMap));
+        
+        return progressMap;
+    } catch (err) {
+        console.error('Error getting progress:', err);
+        return {};
+    }
 }
 
-export function getCredentials() {
-    const credsStr = localStorage.getItem(STORAGE_KEYS.CREDENTIALS);
-    return credsStr ? JSON.parse(credsStr) : [];
+export async function saveStudentProgress(studentId, moduleId, subModuleId, quizScore, passed) {
+    try {
+        const { data: existing, error: checkErr } = await supabase
+            .from('progress')
+            .select('id')
+            .eq('user_id', studentId)
+            .eq('module_id', moduleId)
+            .eq('sub_module_id', subModuleId)
+            .single();
+        
+        if (checkErr && checkErr.code !== 'PGRST116') {
+            throw checkErr;
+        }
+        
+        const record = {
+            user_id: studentId,
+            module_id: moduleId,
+            sub_module_id: subModuleId,
+            quiz_score: quizScore || 0,
+            passed: passed || false,
+            complete_at: new Date().toISOString()
+        };
+        
+        if (existing) {
+            const { error: updateErr } = await supabase
+                .from('progress')
+                .update(record)
+                .eq('id', existing.id);
+            if (updateErr) throw updateErr;
+        } else {
+            const { error: insertErr } = await supabase
+                .from('progress')
+                .insert(record);
+            if (insertErr) throw insertErr;
+        }
+        
+        syncProgressToSession(studentId, moduleId, subModuleId);
+    } catch (err) {
+        console.error('Error saving progress:', err);
+    }
 }
 
-export function saveCredentials(credentials) {
-    localStorage.setItem(STORAGE_KEYS.CREDENTIALS, JSON.stringify(credentials));
-}
-
-// ===== STUDENT PROGRESS =====
-
-export function getStudentProgress(studentId) {
-    const allProgress = getAllProgress();
-    return allProgress[studentId] || {};
-}
-
-export function getAllProgress() {
-    const progressStr = localStorage.getItem(STORAGE_KEYS.STUDENT_PROGRESS);
-    return progressStr ? JSON.parse(progressStr) : {};
-}
-
-export function saveStudentProgress(studentId, moduleId, subModuleId) {
-    const allProgress = getAllProgress();
+function syncProgressToSession(studentId, moduleId, subModuleId) {
+    const progressStr = sessionStorage.getItem(STORAGE_KEYS.STUDENT_PROGRESS);
+    const progressMap = progressStr ? JSON.parse(progressStr) : {};
     
-    if (!allProgress[studentId]) {
-        allProgress[studentId] = {};
+    if (!progressMap[studentId]) {
+        progressMap[studentId] = {};
+    }
+    if (!progressMap[studentId][moduleId]) {
+        progressMap[studentId][moduleId] = [];
+    }
+    if (!progressMap[studentId][moduleId].includes(subModuleId)) {
+        progressMap[studentId][moduleId].push(subModuleId);
     }
     
-    if (!allProgress[studentId][moduleId]) {
-        allProgress[studentId][moduleId] = [];
+    sessionStorage.setItem(STORAGE_KEYS.STUDENT_PROGRESS, JSON.stringify(progressMap));
+}
+
+export async function getProgressForStudent(studentId, moduleId, subModuleId) {
+    try {
+        const { data, error } = await supabase
+            .from('progress')
+            .select('*')
+            .eq('user_id', studentId)
+            .eq('module_id', moduleId)
+            .eq('sub_module_id', subModuleId)
+            .single();
+        
+        if (error && error.code !== 'PGRST116') throw error;
+        return data || null;
+    } catch (err) {
+        console.error('Error getting progress record:', err);
+        return null;
     }
-    
-    // Tambahkan subModuleId jika belum ada
-    if (!allProgress[studentId][moduleId].includes(subModuleId)) {
-        allProgress[studentId][moduleId].push(subModuleId);
-    }
-    
-    localStorage.setItem(STORAGE_KEYS.STUDENT_PROGRESS, JSON.stringify(allProgress));
 }
 
 // ===== QUIZ RESULTS =====
 
-export function saveQuizResult(studentId, moduleId, subModuleId, score, totalQuestions, passed) {
-    const allResults = getAllQuizResults();
-    
-    const result = {
-        studentId,
-        moduleId,
-        subModuleId,
-        score,
-        totalQuestions,
-        passed,
-        timestamp: new Date().toISOString()
-    };
-    
-    allResults.push(result);
-    
-    localStorage.setItem(STORAGE_KEYS.QUIZ_RESULTS, JSON.stringify(allResults));
-    
-    // Jika lulus, simpan progress
-    if (passed) {
-        saveStudentProgress(studentId, moduleId, subModuleId);
+export async function saveQuizResult(studentId, moduleId, subModuleId, score, totalQuestions, passed) {
+    try {
+        const record = {
+            user_id: studentId,
+            module_id: moduleId,
+            sub_module_id: subModuleId,
+            quiz_score: score || 0,
+            passed: passed || false,
+            complete_at: new Date().toISOString()
+        };
+        
+        // Upsert untuk menghindari duplikasi
+        const { error } = await supabase
+            .from('progress')
+            .upsert(record, {
+                onConflict: 'user_id,module_id,sub_module_id'
+            });
+        
+        if (error) throw error;
+        
+        syncProgressToSession(studentId, moduleId, subModuleId);
+    } catch (err) {
+        console.error('Error saving quiz result:', err);
     }
 }
 
-export function getAllQuizResults() {
-    const resultsStr = localStorage.getItem(STORAGE_KEYS.QUIZ_RESULTS);
-    return resultsStr ? JSON.parse(resultsStr) : [];
+export async function getQuizResultsByStudent(studentId) {
+    try {
+        const { data, error } = await supabase
+            .from('progress')
+            .select('*')
+            .eq('user_id', studentId)
+            .order('complete_at', { ascending: false });
+        
+        if (error) throw error;
+        return data || [];
+    } catch (err) {
+        console.error('Error getting quiz results:', err);
+        return [];
+    }
 }
 
-export function getQuizResultsByStudent(studentId) {
-    const allResults = getAllQuizResults();
-    return allResults.filter(r => r.studentId === studentId);
+export async function getQuizResultByModule(studentId, moduleId, subModuleId) {
+    try {
+        const { data, error } = await supabase
+            .from('progress')
+            .select('*')
+            .eq('user_id', studentId)
+            .eq('module_id', moduleId)
+            .eq('sub_module_id', subModuleId);
+        
+        if (error) throw error;
+        return data || [];
+    } catch (err) {
+        console.error('Error getting quiz result:', err);
+        return [];
+    }
 }
 
-export function getQuizResultByModule(studentId, moduleId, subModuleId) {
-    const allResults = getAllQuizResults();
-    return allResults.filter(r => 
-        r.studentId === studentId && 
-        r.moduleId === moduleId && 
-        r.subModuleId === subModuleId
-    );
+// Alias for backward compatibility
+export async function getAllQuizResults() {
+    const { data, error } = await supabase.from('progress').select('*').order('complete_at', { ascending: false });
+    if (error) return [];
+    return data || [];
 }
 
 // ===== CHECK COMPLETION =====
 
-export function isSubModuleCompleted(studentId, moduleId, subModuleId) {
-    const progress = getStudentProgress(studentId);
-    return progress[moduleId] && progress[moduleId].includes(subModuleId);
+// sync versions — used in student.js render loops (no await needed)
+export function isSubModuleCompletedSync(studentId, moduleId, subModuleId) {
+    const progressStr = sessionStorage.getItem(STORAGE_KEYS.STUDENT_PROGRESS);
+    const progressMap = progressStr ? JSON.parse(progressStr) : {};
+    return progressMap[studentId]?.[moduleId]?.includes(subModuleId) || false;
 }
 
-export function getModuleCompletionPercentage(studentId, moduleId, totalSubModules) {
-    const progress = getStudentProgress(studentId);
-    const completed = progress[moduleId] ? progress[moduleId].length : 0;
+export function getModuleCompletionPercentageSync(studentId, moduleId, totalSubModules) {
+    const progressStr = sessionStorage.getItem(STORAGE_KEYS.STUDENT_PROGRESS);
+    const progressMap = progressStr ? JSON.parse(progressStr) : {};
+    const completed = progressMap[studentId]?.[moduleId]?.length || 0;
     return Math.round((completed / totalSubModules) * 100);
 }
 
-// ===== CLEAR DATA (untuk reset/testing) =====
-
-export function clearAllData() {
-    localStorage.removeItem(STORAGE_KEYS.STUDENT_PROGRESS);
-    localStorage.removeItem(STORAGE_KEYS.QUIZ_RESULTS);
+// async wrappers — kept for API consistency elsewhere
+export async function isSubModuleCompleted(studentId, moduleId, subModuleId) {
+    return isSubModuleCompletedSync(studentId, moduleId, subModuleId);
 }
 
-// Auto clear untuk testing (hapus di production)
-// clearAllData();
+export async function getModuleCompletionPercentage(studentId, moduleId, totalSubModules) {
+    return getModuleCompletionPercentageSync(studentId, moduleId, totalSubModules);
+}
+
+// ===== CLEAR DATA =====
+
+export function clearAllData() {
+    sessionStorage.removeItem(STORAGE_KEYS.STUDENT_PROGRESS);
+    sessionStorage.removeItem(STORAGE_KEYS.QUIZ_RESULTS);
+}

@@ -481,10 +481,8 @@ function renderNavigation() {
 
 // Logout function
 window.logout = function() {
-    if (confirm('Yakin ingin keluar?')) {
-        clearCurrentUser();
-        window.location.href = 'index.html';
-    }
+    clearCurrentUser();
+    window.location.href = 'login.html';
 };
 
 // Handle Prev/Next navigation (lintas module)

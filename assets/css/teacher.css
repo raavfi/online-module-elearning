@@ -248,6 +248,13 @@ body.teacher-body {
     overflow: hidden; /* Cegah tabel bocor keluar card */
 }
 
+/* TABLE RESPONSIVE WRAPPER */
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
 .data-title {
     font-size: 0.95rem;
     font-weight: 700;
@@ -296,12 +303,12 @@ body.teacher-body {
 
 /* RESULT TABLE */
 .result-table {
-    display: block;
+    display: table;
     width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
+    min-width: 650px;
     border-collapse: collapse;
     font-size: 0.875rem;
+    table-layout: auto;
 }
 
 .result-table thead,
