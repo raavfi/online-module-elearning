@@ -228,10 +228,10 @@
     /* Mobile module cards section */
     body.student-body .mobile-module-section {
         display: block !important;
-        background: rgba(143, 188, 143, 0.15);
-        border: 1px solid rgba(143, 188, 143, 0.3);
+        background: rgba(143, 188, 143, 0.18);
+        border: 1px solid rgba(143, 188, 143, 0.35);
         border-radius: 16px;
-        padding: 1rem;
+        padding: 0.9rem;
         margin-bottom: 1rem;
     }
 
@@ -239,79 +239,204 @@
         display: flex;
         align-items: center;
         gap: 0.5rem;
-        color: #6a996a;
-        font-size: 0.8rem;
+        color: #4b744b;
+        font-size: 0.85rem;
         font-weight: 700;
         margin-bottom: 0.75rem;
     }
 
     .mobile-module-grid {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 0.75rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
     }
 
     .mobile-module-card {
+        width: 100%;
+        text-align: left;
         background: #ffffff;
-        border: 1px solid rgba(143, 188, 143, 0.2);
+        border: 1px solid rgba(143, 188, 143, 0.3);
         border-radius: 12px;
-        padding: 1rem;
+        padding: 0.85rem 1rem;
         cursor: pointer;
         transition: all 0.2s ease;
     }
 
     .mobile-module-card:hover {
-        border-color: rgba(143, 188, 143, 0.5);
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        border-color: rgba(143, 188, 143, 0.6);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .mobile-module-card.active {
+        background: #eef6eb;
+        border: 1.5px solid #4b744b;
+        box-shadow: 0 2px 8px rgba(75, 116, 75, 0.12);
     }
 
     .mobile-module-card.full-width {
-        grid-column: 1 / -1;
+        width: 100%;
     }
 
     .mobile-module-card-title {
-        color: #6a996a;
+        color: #4b744b;
         font-size: 0.85rem;
         font-weight: 700;
-        margin-bottom: 0.35rem;
+        margin-bottom: 0.2rem;
     }
 
     .mobile-module-card-desc {
-        color: #666;
-        font-size: 0.7rem;
+        color: #5a6555;
+        font-size: 0.72rem;
         line-height: 1.4;
     }
 
     .mobile-bab-grid {
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 0.75rem;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.65rem;
+    }
+
+    .mobile-bab-wrapper {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
     }
 
     .mobile-bab-card {
+        width: 100%;
+        height: 100%;
+        text-align: left;
         background: #ffffff;
-        border: 1px solid rgba(143, 188, 143, 0.2);
+        border: 1px solid rgba(143, 188, 143, 0.3);
         border-radius: 12px;
-        padding: 0.85rem;
+        padding: 0.85rem 0.9rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+    }
+
+    .mobile-bab-card:hover {
+        border-color: rgba(143, 188, 143, 0.6);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .mobile-bab-card.expanded {
+        border-color: #6a996a;
+        background: #f8fbf6;
+    }
+
+    .mobile-bab-card.has-active-sub {
+        border: 1.5px solid #4b744b;
+    }
+
+    .mobile-bab-card-text {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .mobile-bab-card-title {
+        color: #2c3527;
+        font-size: 0.8rem;
+        font-weight: 700;
+        margin-bottom: 0.2rem;
+    }
+
+    .mobile-bab-card-subtitle {
+        color: #5a6555;
+        font-size: 0.68rem;
+        line-height: 1.3;
+    }
+
+    .mobile-bab-expand-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #4b744b;
+        flex-shrink: 0;
+        transition: transform 0.2s ease;
+    }
+
+    .mobile-bab-card.expanded .mobile-bab-expand-icon {
+        transform: rotate(90deg);
+    }
+
+    /* Standard Mobile (360px - 768px): full-width subbab panel below 2-col chapter grid */
+    .mobile-subbab-inline {
+        display: none;
+    }
+
+    .mobile-subbab-panel {
+        display: block;
+        margin-top: 0.15rem;
+    }
+
+    .mobile-subbab-panel-title {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #4b744b;
+        margin-bottom: 0.5rem;
+    }
+
+    .mobile-subbab-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+    }
+
+    .mobile-subbab-item {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        text-align: left;
+        background: rgba(255, 255, 255, 0.85);
+        border: 1px solid rgba(143, 188, 143, 0.28);
+        border-radius: 10px;
+        padding: 0.7rem 0.85rem;
+        color: #2c3527;
+        font-size: 0.78rem;
+        font-weight: 500;
         cursor: pointer;
         transition: all 0.2s ease;
     }
 
-    .mobile-bab-card:hover {
-        border-color: rgba(143, 188, 143, 0.5);
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    .mobile-subbab-item:hover {
+        background: #ffffff;
+        border-color: rgba(143, 188, 143, 0.6);
     }
 
-    .mobile-bab-card-title {
-        color: #6a996a;
-        font-size: 0.75rem;
+    .mobile-subbab-item.active {
+        background: #dff0db;
+        border: 1.5px solid #5d8a5d;
+        color: #2c3527;
         font-weight: 700;
-        margin-bottom: 0.25rem;
     }
 
-    .mobile-bab-card-subtitle {
-        color: #666;
+    .mobile-subbab-item .subbab-indicator {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: rgba(143, 188, 143, 0.22);
+        color: #4b744b;
         font-size: 0.65rem;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+
+    .mobile-subbab-item.completed .subbab-indicator {
+        background: #4b744b;
+        color: #ffffff;
+    }
+
+    .mobile-subbab-title {
+        flex: 1;
+        line-height: 1.3;
     }
 
     body.student-body .main-learning-area {
@@ -732,6 +857,37 @@
     body.auth-body .form-control {
         padding: 8px 12px;
         font-size: 0.85rem;
+    }
+}
+
+/* ===== COMPACT MOBILE (< 360px, referensi 320px) ===== */
+@media (max-width: 359px) {
+    body.student-body .app-header {
+        padding: 10px 0.85rem;
+    }
+
+    body.student-body .content-panel {
+        padding: 0.5rem !important;
+    }
+
+    body.student-body .mobile-module-section {
+        padding: 0.75rem;
+    }
+
+    body.student-body .mobile-bab-grid {
+        grid-template-columns: 1fr;
+    }
+
+    body.student-body .mobile-subbab-panel {
+        display: none !important;
+    }
+
+    body.student-body .mobile-subbab-inline {
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+        padding-left: 1rem;
+        margin-top: 0.45rem;
     }
 }
 

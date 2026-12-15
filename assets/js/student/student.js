@@ -16,6 +16,20 @@ let currentUser = null;
 let currentModule = null;
 let currentSubModule = null;
 let quizAnswers = {};
+let expandedModuleId = null; // Single-open accordion: maksimal satu bab terbuka
+
+const CHEVRON_SVG = `
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+`;
+
+const BOOK_SVG = `
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+    </svg>
+`;
 
 // Init
 function init() {
@@ -35,23 +49,24 @@ function init() {
     renderModuleList();
 }
 
-// Track expanded modules
-let expandedModules = new Set();
-
-// Render daftar modul di sidebar
+// Render daftar modul di sidebar (desktop) dan panel mobile
 function renderModuleList() {
+    renderSidebarList();
+    renderMobileModuleList();
+}
+
+function renderSidebarList() {
     const sidebar = document.getElementById('sidebar');
     if (!sidebar) return;
-    
-    // Render BAB buttons dengan expandable submenu
-    sidebar.innerHTML = modules.map((module, index) => {
-        const isActive = currentModule && currentModule.id === module.id;
+
+    sidebar.innerHTML = modules.map(module => {
         const hasSubs = module.subModules.length > 0;
-        
-        // Single page module (no submodules)
+
+        // Tautan langsung (tanpa sub-bab, misal About This Page & Pendahuluan)
         if (!hasSubs) {
+            const isActiveDirect = currentModule && currentModule.id === module.id && !currentSubModule;
             return `
-                <button class="bab-pill ${isActive ? 'active' : ''} ${module.locked ? 'locked' : ''}" 
+                <button type="button" class="bab-pill ${isActiveDirect ? 'active' : ''} ${module.locked ? 'locked' : ''}"
                         onclick="${module.locked ? '' : `loadModule(${module.id})`}"
                         ${module.locked ? 'disabled' : ''}>
                     <span class="bab-title">${module.locked ? '🔒 ' : ''}${module.title}</span>
@@ -59,30 +74,33 @@ function renderModuleList() {
                 </button>
             `;
         }
-        
-        // Module with submodules - toggle expand on click
-        const isExpanded = expandedModules.has(module.id);
-        const subMenuHTML = module.subModules.map((sub, subIndex) => {
-            const isSubActive = currentSubModule && currentSubModule.id === sub.id;
+
+        // Accordion Bab (single-open, status buka terpisah dari materi aktif)
+        const isExpanded = expandedModuleId === module.id;
+        const hasActiveSub = Boolean(currentModule && currentModule.id === module.id && currentSubModule);
+
+        const subMenuHTML = module.subModules.map(sub => {
+            const isSubActive = Boolean(hasActiveSub && currentSubModule.id === sub.id);
             const isCompleted = isSubModuleCompleted(currentUser.id, module.id, sub.id);
-            
+
             return `
-                <button class="subbab-item ${isSubActive ? 'active' : ''} ${isCompleted ? 'completed' : ''}"
+                <button type="button" class="subbab-item ${isSubActive ? 'active' : ''} ${isCompleted ? 'completed' : ''}"
                         onclick="event.stopPropagation(); loadSubModule(${module.id}, ${sub.id})">
                     <span class="subbab-indicator">${isCompleted ? '✓' : ''}</span>
                     <span class="subbab-title">${sub.title}</span>
                 </button>
             `;
         }).join('');
-        
+
         return `
             <div class="bab-group ${isExpanded ? 'expanded' : ''}">
-                <button class="bab-pill ${isActive ? 'active' : ''} ${module.locked ? 'locked' : ''}" 
+                <button type="button" class="bab-pill ${hasActiveSub ? 'has-active-sub' : ''} ${isExpanded ? 'expanded' : ''} ${module.locked ? 'locked' : ''}"
+                        aria-expanded="${isExpanded}"
                         onclick="${module.locked ? '' : `toggleModuleExpand(${module.id})`}"
                         ${module.locked ? 'disabled' : ''}>
                     <span class="bab-title">${module.locked ? '🔒 ' : ''}${module.title}</span>
                     <span class="bab-subtitle">${module.description}</span>
-                    <span class="bab-expand-icon">${isExpanded ? '▼' : '▶'}</span>
+                    <span class="bab-expand-icon">${CHEVRON_SVG}</span>
                 </button>
                 <div class="subbab-list ${isExpanded ? 'visible' : ''}">
                     ${subMenuHTML}
@@ -92,13 +110,96 @@ function renderModuleList() {
     }).join('');
 }
 
-// Toggle module expand/collapse
+function renderMobileSubItems(module) {
+    const hasActiveParent = Boolean(currentModule && currentModule.id === module.id && currentSubModule);
+
+    return module.subModules.map(sub => {
+        const isSubActive = Boolean(hasActiveParent && currentSubModule.id === sub.id);
+        const isCompleted = isSubModuleCompleted(currentUser.id, module.id, sub.id);
+
+        return `
+            <button type="button" class="mobile-subbab-item ${isSubActive ? 'active' : ''} ${isCompleted ? 'completed' : ''}"
+                    onclick="selectMobileSubModule(${module.id}, ${sub.id})">
+                <span class="subbab-indicator">${isCompleted ? '✓' : ''}</span>
+                <span class="mobile-subbab-title">${sub.title}</span>
+            </button>
+        `;
+    }).join('');
+}
+
+function renderMobileModuleList() {
+    const mobileSection = document.getElementById('mobile-modules');
+    if (!mobileSection) return;
+
+    const directModules = modules.filter(m => m.subModules.length === 0);
+    const chapterModules = modules.filter(m => m.subModules.length > 0);
+    const expandedModule = chapterModules.find(m => m.id === expandedModuleId) || null;
+
+    const directCardsHTML = directModules.map(module => {
+        const isActiveDirect = Boolean(currentModule && currentModule.id === module.id && !currentSubModule);
+        return `
+            <button type="button" class="mobile-module-card full-width ${isActiveDirect ? 'active' : ''} ${module.locked ? 'locked' : ''}"
+                    onclick="${module.locked ? '' : `selectMobileModule(${module.id})`}"
+                    ${module.locked ? 'disabled' : ''}>
+                <div class="mobile-module-card-title">${module.locked ? '🔒 ' : ''}${module.title}</div>
+                <div class="mobile-module-card-desc">${module.description}</div>
+            </button>
+        `;
+    }).join('');
+
+    const chapterCardsHTML = chapterModules.map(module => {
+        const isExpanded = expandedModuleId === module.id;
+        const hasActiveSub = Boolean(currentModule && currentModule.id === module.id && currentSubModule);
+        const inlineSubsHTML = isExpanded ? `
+            <div class="mobile-subbab-inline">
+                ${renderMobileSubItems(module)}
+            </div>
+        ` : '';
+
+        return `
+            <div class="mobile-bab-wrapper ${isExpanded ? 'expanded' : ''}">
+                <button type="button" class="mobile-bab-card ${isExpanded ? 'expanded' : ''} ${hasActiveSub ? 'has-active-sub' : ''} ${module.locked ? 'locked' : ''}"
+                        aria-expanded="${isExpanded}"
+                        onclick="${module.locked ? '' : `toggleModuleExpand(${module.id})`}"
+                        ${module.locked ? 'disabled' : ''}>
+                    <div class="mobile-bab-card-text">
+                        <div class="mobile-bab-card-title">${module.locked ? '🔒 ' : ''}${module.title}</div>
+                        <div class="mobile-bab-card-subtitle">${module.description}</div>
+                    </div>
+                    <span class="mobile-bab-expand-icon">${CHEVRON_SVG}</span>
+                </button>
+                ${inlineSubsHTML}
+            </div>
+        `;
+    }).join('');
+
+    const expandedPanelHTML = expandedModule ? `
+        <div class="mobile-subbab-panel">
+            <div class="mobile-subbab-panel-title">Subbab &bull; ${expandedModule.title}</div>
+            <div class="mobile-subbab-list">
+                ${renderMobileSubItems(expandedModule)}
+            </div>
+        </div>
+    ` : '';
+
+    mobileSection.innerHTML = `
+        <div class="mobile-module-title">
+            ${BOOK_SVG}
+            <span>Materi pembelajaran</span>
+        </div>
+        <div class="mobile-module-grid">
+            ${directCardsHTML}
+            <div class="mobile-bab-grid">
+                ${chapterCardsHTML}
+            </div>
+            ${expandedPanelHTML}
+        </div>
+    `;
+}
+
+// Toggle accordion bab (single-open, tidak mengganti materi aktif)
 window.toggleModuleExpand = function(moduleId) {
-    if (expandedModules.has(moduleId)) {
-        expandedModules.delete(moduleId);
-    } else {
-        expandedModules.add(moduleId);
-    }
+    expandedModuleId = (expandedModuleId === moduleId) ? null : moduleId;
     renderModuleList();
 };
 
@@ -145,7 +246,7 @@ window.loadSubModule = function(moduleId, subModuleId) {
     // Cek jika mencoba lompat ke submodule tertentu yang punya quiz belum selesai sebelumnya
     if (currentSubModule && currentSubModule.quiz) {
         const isCompleted = isSubModuleCompleted(currentUser.id, currentModule.id, currentSubModule.id);
-        if (!isCompleted && (moduleId > currentModule.id || subModuleId > currentSubModule.id)) {
+        if (!isCompleted && (moduleId > currentModule.id || (moduleId === currentModule.id && subModuleId > currentSubModule.id))) {
             alert('Anda harus menyelesaikan quiz di materi saat ini terlebih dahulu!');
             return;
         }
@@ -159,6 +260,8 @@ window.loadSubModule = function(moduleId, subModuleId) {
     currentSubModule = getSubModuleById(moduleId, subModuleId);
     
     if (!currentSubModule) return;
+
+    expandedModuleId = moduleId;
     
     const contentArea = document.getElementById('learning-content');
     const isCompleted = isSubModuleCompleted(currentUser.id, moduleId, subModuleId);
@@ -443,8 +546,7 @@ window.handleNav = function(direction) {
                 if (prevModule.subModules.length > 0) {
                     // Load last submodule of prev module
                     const lastSubId = prevModule.subModules[prevModule.subModules.length - 1].id;
-                    loadModule(prevModule.id);
-                    setTimeout(() => loadSubModule(prevModule.id, lastSubId), 50);
+                    loadSubModule(prevModule.id, lastSubId);
                 } else {
                     // Single page module
                     loadModule(prevModule.id);
@@ -484,13 +586,23 @@ window.addEventListener('resize', () => {
     }
 });
 
-// Select module from mobile cards
+// Select direct module from mobile cards
 window.selectMobileModule = function(moduleId) {
     loadModule(moduleId);
-    // Scroll to learning content
     const content = document.getElementById('learning-content');
     if (content) {
-        content.scrollIntoView({ behavior: 'smooth' });
+        content.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+};
+
+// Select sub-module from mobile navigation
+window.selectMobileSubModule = function(moduleId, subModuleId) {
+    loadSubModule(moduleId, subModuleId);
+    if (currentSubModule && currentModule && currentModule.id === moduleId && currentSubModule.id === subModuleId) {
+        const content = document.getElementById('learning-content');
+        if (content) {
+            content.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
     }
 };
 

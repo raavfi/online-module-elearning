@@ -167,7 +167,7 @@ body.student-body .user-role {
 .bab-pill {
     position: relative;
     width: 100%;
-    padding: 12px 16px;
+    padding: 12px 36px 12px 16px;
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.15);
     border-radius: 20px;
@@ -183,11 +183,28 @@ body.student-body .user-role {
     gap: 4px;
 }
 
-.bab-pill:hover,
-.bab-pill.active {
+.bab-pill:hover {
     background: rgba(255, 255, 255, 0.18);
     border-color: rgba(255, 255, 255, 0.35);
     color: #ffffff;
+}
+
+.bab-pill.expanded,
+.bab-pill.has-active-sub {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.35);
+    color: #ffffff;
+}
+
+.bab-pill.active {
+    background: #e2f0de;
+    border: 1.5px solid #5d8a5d;
+    color: #2c3527;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.bab-pill.active .bab-subtitle {
+    color: #4a5d45;
 }
 
 .bab-title {
@@ -198,7 +215,7 @@ body.student-body .user-role {
 .bab-subtitle {
     font-weight: 400;
     font-size: 0.65rem;
-    color: rgba(255, 255, 255, 0.6);
+    color: rgba(255, 255, 255, 0.72);
     line-height: 1.2;
 }
 
@@ -213,13 +230,15 @@ body.student-body .user-role {
     position: absolute;
     right: 12px;
     top: 50%;
-    transform: translateY(-50%);
-    font-size: 0.7rem;
+    transform: translateY(-50%) rotate(0deg);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     transition: transform 0.2s ease;
 }
 
 .bab-group.expanded .bab-expand-icon {
-    transform: translateY(-50%) rotate(0deg);
+    transform: translateY(-50%) rotate(90deg);
 }
 
 .subbab-list {
@@ -230,7 +249,7 @@ body.student-body .user-role {
     flex-direction: column;
     gap: 0.5rem;
     padding: 0;
-    padding-left: 12px;
+    padding-left: 14px;
 }
 
 .subbab-list.visible {
@@ -242,11 +261,11 @@ body.student-body .user-role {
 .subbab-item {
     width: 100%;
     padding: 10px 12px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 12px;
-    color: rgba(255, 255, 255, 0.75);
-    font-size: 0.7rem;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 0.72rem;
     font-weight: 500;
     text-align: left;
     cursor: pointer;
@@ -257,19 +276,23 @@ body.student-body .user-role {
 }
 
 .subbab-item:hover {
-    background: rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.16);
     color: #ffffff;
 }
 
 .subbab-item.active {
-    background: rgba(255, 255, 255, 0.15);
-    border-color: rgba(255, 255, 255, 0.3);
-    color: #ffffff;
-    font-weight: 600;
+    background: #e2f0de;
+    border-color: #5d8a5d;
+    color: #2c3527;
+    font-weight: 700;
 }
 
 .subbab-item.completed {
-    color: rgba(255, 255, 255, 0.85);
+    color: rgba(255, 255, 255, 0.92);
+}
+
+.subbab-item.active.completed {
+    color: #2c3527;
 }
 
 .subbab-indicator {
@@ -279,13 +302,19 @@ body.student-body .user-role {
     width: 16px;
     height: 16px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.18);
     font-size: 0.6rem;
+    font-weight: 700;
     flex-shrink: 0;
 }
 
+.subbab-item.active .subbab-indicator {
+    background: rgba(93, 138, 93, 0.2);
+    color: #2c3527;
+}
+
 .subbab-item.completed .subbab-indicator {
-    background: rgba(100, 200, 100, 0.5);
+    background: #4b744b;
     color: #ffffff;
 }
 
