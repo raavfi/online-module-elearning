@@ -3,8 +3,7 @@
    Monitoring aktivitas quiz siswa
    ============================================ */
 
-import { getCurrentUser } from '../utils/storage.js';
-import { getAllQuizResults } from '../utils/storage.js';
+import { getCurrentUser, clearCurrentUser, getAllQuizResults } from '../utils/storage.js';
 import { getAllStudents } from '../data/users.js';
 import { modules, getSubModuleById } from '../data/modules.js';
 
@@ -134,7 +133,7 @@ function formatDate(date) {
 // Logout function
 window.logout = function() {
     if (confirm('Yakin ingin keluar?')) {
-        localStorage.removeItem('lms_current_user');
+        clearCurrentUser();
         window.location.href = 'index.html';
     }
 };

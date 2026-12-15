@@ -5,6 +5,8 @@
 
 const STORAGE_KEYS = {
     CURRENT_USER: 'lms_current_user',
+    USERS: 'lms_users',
+    CREDENTIALS: 'lms_credentials',
     STUDENT_PROGRESS: 'lms_student_progress',
     QUIZ_RESULTS: 'lms_quiz_results'
 };
@@ -22,6 +24,24 @@ export function getCurrentUser() {
 
 export function clearCurrentUser() {
     localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
+}
+
+export function getRegisteredUsers() {
+    const usersStr = localStorage.getItem(STORAGE_KEYS.USERS);
+    return usersStr ? JSON.parse(usersStr) : [];
+}
+
+export function saveRegisteredUsers(users) {
+    localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+}
+
+export function getCredentials() {
+    const credsStr = localStorage.getItem(STORAGE_KEYS.CREDENTIALS);
+    return credsStr ? JSON.parse(credsStr) : [];
+}
+
+export function saveCredentials(credentials) {
+    localStorage.setItem(STORAGE_KEYS.CREDENTIALS, JSON.stringify(credentials));
 }
 
 // ===== STUDENT PROGRESS =====

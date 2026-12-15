@@ -1,0 +1,243 @@
+/* ============================================
+   AUTH.CSS - Styling halaman Login & Register
+   ============================================ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body.auth-body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #f5f7f2 0%, #e8ebe3 50%, #f0f2eb 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: var(--color-text);
+    position: relative;
+    overflow: hidden;
+}
+
+.login-container,
+.register-container {
+    width: 100%;
+    max-width: 500px;
+    padding: var(--spacing-xl);
+    position: relative;
+    z-index: 10;
+}
+
+.login-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border-radius: 24px;
+    padding: var(--spacing-2xl);
+    box-shadow: 0 20px 50px rgba(45, 90, 39, 0.2),
+                0 8px 20px rgba(0, 0, 0, 0.1);
+    border: 2px solid rgba(143, 188, 143, 0.3);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    z-index: 10;
+}
+
+/* Inner oil sheen effect */
+.login-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg,
+                rgba(212, 175, 55, 0.12) 0%,
+                transparent 50%,
+                rgba(45, 90, 39, 0.06) 100%);
+    z-index: -1;
+    pointer-events: none;
+}
+
+.register-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+    border-radius: 20px;
+    padding: var(--spacing-2xl);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    text-align: center;
+}
+
+.logo {
+    margin-bottom: var(--spacing-xl);
+    position: relative;
+    z-index: 1;
+}
+
+.logo h1 {
+    color: #8fbc8f;
+    font-size: 2rem;
+    font-weight: 600;
+    margin-bottom: var(--spacing-xs);
+    letter-spacing: 0.5px;
+}
+
+.register-card .logo h1 {
+    font-weight: 800;
+}
+
+.logo p {
+    color: #7baa7b;
+    font-size: var(--font-size-sm);
+}
+
+.form-group {
+    margin-bottom: var(--spacing-lg);
+    text-align: left;
+    position: relative;
+    z-index: 1;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: #8fbc8f;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.form-control {
+    width: 100%;
+    padding: 14px 18px;
+    background: var(--color-cream-light);
+    border: 1px solid var(--color-border);
+    border-radius: 25px;
+    font-size: var(--font-size-base);
+    color: var(--color-text);
+    transition: all var(--transition-fast);
+    outline: none;
+}
+
+.form-control::placeholder {
+    color: var(--color-text-muted);
+}
+
+.form-control:focus {
+    background: var(--color-surface);
+    border-color: #8fbc8f;
+    box-shadow: 0 0 0 3px rgba(143, 188, 143, 0.2);
+    outline: none;
+}
+
+.register-card .form-control {
+    background: #f7f5ed;
+    border: 2px solid #e2e8f0;
+    color: #2c3527;
+}
+
+.register-card .form-control::placeholder {
+    color: #a0aec0;
+}
+
+.register-card .form-control:focus {
+    background: #ffffff;
+}
+
+.btn-login,
+.btn-register {
+    width: 120px;
+    padding: 12px var(--spacing-lg);
+    background: linear-gradient(135deg, #8fbc8f 0%, #7baa7b 100%);
+    color: white;
+    border: none;
+    border-radius: 20px;
+    font-size: var(--font-size-base);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    margin-top: var(--spacing-md);
+    box-shadow: 0 4px 15px rgba(143, 188, 143, 0.3);
+    position: relative;
+    z-index: 1;
+    letter-spacing: 0.5px;
+}
+
+.btn-register {
+    width: 140px;
+    padding: 12px var(--spacing-md);
+}
+
+.btn-login:hover,
+.btn-register:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(143, 188, 143, 0.4);
+    background: linear-gradient(135deg, #7baa7b 0%, #6a996a 100%);
+}
+
+.btn-login:active,
+.btn-register:active {
+    transform: translateY(0);
+}
+
+.register-link,
+.login-link {
+    margin-top: var(--spacing-xl);
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--color-text-light);
+    position: relative;
+    z-index: 1;
+}
+
+.login-link {
+    color: #4a5568;
+}
+
+.register-link a,
+.login-link a {
+    color: #8fbc8f;
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.2s ease;
+}
+
+.register-link a:hover,
+.login-link a:hover {
+    color: #6a996a;
+    text-decoration: underline;
+}
+
+.auth-body .alert {
+    padding: var(--spacing-sm) var(--spacing-md);
+    border-radius: 12px;
+    margin-bottom: var(--spacing-md);
+    display: none;
+    font-size: var(--font-size-sm);
+    position: relative;
+    z-index: 1;
+}
+
+.register-card .alert {
+    border-radius: 8px;
+}
+
+.auth-body .alert-success {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.auth-body .alert-error {
+    background-color: rgba(198, 40, 40, 0.1);
+    color: var(--color-error);
+    border: 1px solid rgba(198, 40, 40, 0.3);
+}
+
+.register-card .alert-error {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}

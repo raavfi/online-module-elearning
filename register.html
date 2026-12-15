@@ -6,300 +6,52 @@
     <title>LMS - Registrasi Akun</title>
     <link rel="stylesheet" href="assets/css/variables.css">
     <link rel="stylesheet" href="assets/css/components.css">
+    <link rel="stylesheet" href="assets/css/auth.css">
     <link rel="stylesheet" href="assets/css/responsive.css">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            min-height: 100vh;
-            background: linear-gradient(135deg, #f5f7f2 0%, #e8ebe3 50%, #f0f2eb 100%);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            color: var(--color-text);
-            position: relative;
-            overflow: hidden;
-        }
-        
-        .register-container {
-            width: 100%;
-            max-width: 500px;
-            padding: var(--spacing-xl);
-            position: relative;
-            z-index: 10;
-        }
-        
-        .register-card {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(25px);
-            -webkit-backdrop-filter: blur(25px);
-            border-radius: 20px;
-            padding: var(--spacing-2xl);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.9);
-            text-align: center;
-        }
-        
-        .logo {
-            margin-bottom: var(--spacing-xl);
-        }
-        
-        .logo h1 {
-            color: #8fbc8f;
-            font-size: 2rem;
-            font-weight: 800;
-            margin-bottom: var(--spacing-xs);
-            letter-spacing: 0.5px;
-        }
-
-        .logo p {
-            color: #7baa7b;
-            font-size: var(--font-size-sm);
-        }
-        
-        .form-group {
-            margin-bottom: var(--spacing-lg);
-            text-align: left;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 0.5rem;
-            color: #8fbc8f;
-            font-weight: 600;
-            font-size: 0.9rem;
-        }
-
-        .form-control {
-            width: 100%;
-            padding: 14px 18px;
-            background: #f7f5ed;
-            border: 2px solid #e2e8f0;
-            border-radius: 25px;
-            font-size: var(--font-size-base);
-            color: #2c3527;
-            transition: all var(--transition-fast);
-            outline: none;
-        }
-
-        .form-control::placeholder {
-            color: #a0aec0;
-        }
-        
-        .form-control:focus {
-            background: #ffffff;
-            border-color: #8fbc8f;
-            box-shadow: 0 0 0 3px rgba(143, 188, 143, 0.2);
-        }
-        
-        .btn-register {
-            width: 140px;
-            padding: 12px var(--spacing-md);
-            background: linear-gradient(135deg, #8fbc8f 0%, #7baa7b 100%);
-            color: white;
-            border: none;
-            border-radius: 20px;
-            font-size: var(--font-size-base);
-            font-weight: 600;
-            cursor: pointer;
-            transition: all var(--transition-fast);
-            margin-top: var(--spacing-md);
-            box-shadow: 0 4px 15px rgba(143, 188, 143, 0.3);
-        }
-        
-        .btn-register:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(143, 188, 143, 0.4);
-            background: linear-gradient(135deg, #7baa7b 0%, #6a996a 100%);
-        }
-
-        .btn-register:active {
-            transform: translateY(0);
-        }
-
-        .login-link {
-            margin-top: var(--spacing-xl);
-            text-align: center;
-            font-size: 0.9rem;
-            color: #4a5568;
-        }
-
-        .login-link a {
-            color: #8fbc8f;
-            text-decoration: none;
-            font-weight: 600;
-            transition: color 0.2s ease;
-        }
-
-        .login-link a:hover {
-            color: #6a996a;
-            text-decoration: underline;
-        }
-        
-        .alert {
-            padding: var(--spacing-sm) var(--spacing-md);
-            border-radius: 8px;
-            margin-bottom: var(--spacing-md);
-            display: none;
-            font-size: var(--font-size-sm);
-        }
-        
-        .alert-success {
-            background-color: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
-        }
-
-        .alert-error {
-            background-color: #f8d7da;
-            color: #721c24;
-            border: 1px solid #f5c6cb;
-        }
-        
-        @media (max-width: 480px) {
-            .register-container {
-                padding: var(--spacing-md);
-            }
-            
-            .register-card {
-                padding: var(--spacing-xl) var(--spacing-lg);
-            }
-        }
-    </style>
 </head>
-<body>
+<body class="auth-body">
     <div class="register-container">
         <div class="register-card">
             <div class="logo">
                 <h1>Daftar Akun Siswa</h1>
                 <p>Registrasi sebagai siswa</p>
             </div>
-            
+
             <div id="register-error" class="alert alert-error">
                 <!-- Error message will be shown here -->
             </div>
 
-            <div id="register-success" class="alert alert-success" style="display: none;">
+            <div id="register-success" class="alert alert-success">
                 <!-- Success message -->
             </div>
-            
+
             <form id="register-form">
                 <div class="form-group">
-                    <input type="text" id="fullname" class="form-control" 
+                    <input type="text" id="fullname" class="form-control"
                            placeholder="Nama Lengkap" required>
                 </div>
-                
+
                 <div class="form-group">
-                    <input type="email" id="email" class="form-control" 
+                    <input type="email" id="email" class="form-control"
                            placeholder="Email" required>
                 </div>
-                
+
                 <div class="form-group">
-                    <input type="password" id="password" class="form-control" 
+                    <input type="password" id="password" class="form-control"
                            placeholder="Password (min. 6 karakter)" required minlength="6">
                 </div>
 
-
-                
                 <button type="submit" class="btn-register">
                     Daftar
                 </button>
             </form>
-            
+
             <div class="login-link">
                 Sudah punya akun? <a href="login.html">Login di sini</a>
             </div>
         </div>
     </div>
 
-    <script>
-        // Simple registration logic
-        document.getElementById('register-form').addEventListener('submit', function(e) {
-            e.preventDefault();
-            
-            const fullname = document.getElementById('fullname').value.trim();
-            const email = document.getElementById('email').value.trim();
-            const password = document.getElementById('password').value;
-            const role = 'student'; // Otomatis siswa
-            const errorDiv = document.getElementById('register-error');
-            const successDiv = document.getElementById('register-success');
-            
-            // Reset messages
-            errorDiv.style.display = 'none';
-            successDiv.style.display = 'none';
-            
-            // Validation
-            if (!fullname || !email || !password) {
-                errorDiv.textContent = 'Semua field harus diisi!';
-                errorDiv.style.display = 'block';
-                return;
-            }
-            
-            if (password.length < 6) {
-                errorDiv.textContent = 'Password minimal 6 karakter!';
-                errorDiv.style.display = 'block';
-                return;
-            }
-            
-            if (!email.includes('@')) {
-                errorDiv.textContent = 'Email tidak valid!';
-                errorDiv.style.display = 'block';
-                return;
-            }
-            
-            // Get existing users from localStorage
-            const users = JSON.parse(localStorage.getItem('lms_users')) || [];
-            
-            // Check if email already exists
-            if (users.some(user => user.email === email)) {
-                errorDiv.textContent = 'Email sudah terdaftar!';
-                errorDiv.style.display = 'block';
-                return;
-            }
-            
-            // Create new user
-            const newUser = {
-                id: users.length + 1,
-                name: fullname,
-                email: email,
-                role: role,
-                created: new Date().toISOString()
-            };
-            
-            // Save to localStorage (in real app, this should be hashed)
-            const userCredentials = {
-                email: email,
-                password: password, // In real app, hash this
-                userId: newUser.id
-            };
-            
-            // Add to users array
-            users.push(newUser);
-            localStorage.setItem('lms_users', JSON.stringify(users));
-            
-            // Save credentials (demo only)
-            const credentials = JSON.parse(localStorage.getItem('lms_credentials')) || [];
-            credentials.push(userCredentials);
-            localStorage.setItem('lms_credentials', JSON.stringify(credentials));
-            
-            // Show success message
-            successDiv.textContent = `Akun ${fullname} berhasil dibuat! Redirecting...`;
-            successDiv.style.display = 'block';
-            
-            // Auto-login and redirect after 2 seconds
-            setTimeout(() => {
-                // Simulate login by setting current user
-                localStorage.setItem('lms_current_user', JSON.stringify(newUser));
-                
-                // Redirect ke student dashboard
-                window.location.href = 'student.html';
-            }, 2000);
-        });
-    </script>
+    <script type="module" src="assets/js/auth.js"></script>
 </body>
 </html>

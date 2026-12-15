@@ -2,58 +2,64 @@
    RESPONSIVE.CSS - Mobile & Tablet Support
    ============================================ */
 
-/* ===== TABLET (768px - 1024px) ===== */
+/* ===== TABLET (769px - 1024px) ===== */
 @media (max-width: 1024px) and (min-width: 769px) {
     /* STUDENT DASHBOARD */
-    .app-header {
+    body.student-body .app-header {
         padding: 0 1.5rem;
         height: 70px;
     }
 
-    .brand-icon {
+    body.student-body .brand-icon {
         width: 40px;
         height: 40px;
     }
 
-    .brand-text h1 {
+    body.student-body .brand-text h1 {
         font-size: 1.1rem;
     }
 
-    .brand-text p {
+    body.student-body .brand-text p {
         font-size: 0.6rem;
     }
 
-    .user-avatar {
+    body.student-body .user-avatar {
         width: 40px;
         height: 40px;
     }
 
-    .user-info {
+    body.student-body .user-info {
         display: none;
     }
 
-    .sidebar-panel {
+    body.student-body .sidebar-panel {
         width: 280px;
+        top: 70px;
+        height: calc(100vh - 70px);
     }
 
-    .content-panel {
+    body.student-body .app-body {
+        min-height: calc(100vh - 70px);
+    }
+
+    body.student-body .content-panel {
         margin-left: 280px;
         padding: 1.5rem;
     }
 
-    .main-learning-area {
+    body.student-body .main-learning-area {
         padding: 1.5rem;
     }
 
-    .content-title {
+    body.student-body .content-title {
         font-size: 1.5rem;
     }
 
-    .quiz-section {
+    body.student-body .quiz-section {
         padding: 1.25rem;
     }
 
-    .mobile-menu-toggle {
+    body.student-body .mobile-menu-toggle {
         display: none;
     }
 
@@ -86,91 +92,141 @@
 
 /* ===== MOBILE (max-width: 768px) ===== */
 @media (max-width: 768px) {
-    /* STUDENT DASHBOARD - FIGMA MOBILE LAYOUT */
-    .app-header {
-        height: 56px;
-        padding: 0 0.75rem;
+    /* STUDENT DASHBOARD - 2-Row Mobile Header */
+    body.student-body .app-header {
+        height: auto;
+        padding: 14px 1.25rem 12px 1.25rem;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
     }
 
-    .header-brand {
-        gap: 0.5rem;
+    body.student-body .header-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
     }
 
-    .brand-icon {
-        width: 28px;
-        height: 28px;
-        border-radius: 6px;
-    }
-
-    .brand-text h1 {
-        font-size: 0.8rem;
-        line-height: 1.1;
-    }
-
-    .brand-text p {
-        font-size: 0.48rem;
-        letter-spacing: 0.2px;
-    }
-
-    .header-user {
-        gap: 0.4rem;
+    body.student-body .brand-icon {
+        display: block;
+        width: 44px;
+        height: 44px;
+        background: rgba(255, 255, 255, 0.92);
+        border-radius: 10px;
         flex-shrink: 0;
     }
 
-    .user-avatar {
-        width: 28px;
-        height: 28px;
+    body.student-body .brand-text h1 {
+        font-size: 1.1rem;
+        font-weight: 800;
+        letter-spacing: 0.5px;
     }
 
-    .user-info {
-        display: flex; /* Show user info on mobile */
+    body.student-body .brand-text p {
+        font-size: 0.58rem;
+        letter-spacing: 0.8px;
+        margin-top: 2px;
+    }
+
+    body.student-body .header-brand::after {
+        display: none;
+    }
+
+    body.student-body .header-user {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        background: rgba(0, 0, 0, 0.06);
+        border-radius: 12px;
+        padding: 8px 10px;
+    }
+
+    body.student-body .user-avatar {
+        width: 32px;
+        height: 32px;
+        flex-shrink: 0;
+        background: rgba(255, 255, 255, 0.85);
+        border-radius: 50%;
+        border: 1.5px solid rgba(255, 255, 255, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        font-size: 0;
+    }
+
+    body.student-body .user-avatar::after {
+        content: "";
+        display: block;
+        width: 18px;
+        height: 18px;
+        background: rgba(44, 53, 39, 0.45);
+        border-radius: 50%;
+        box-shadow: 0 6px 0 rgba(44, 53, 39, 0.35);
+        margin-top: -4px;
+    }
+
+    body.student-body .user-info {
+        display: flex;
         flex-direction: column;
-        gap: 1px;
+        flex: 1;
+        min-width: 0;
     }
 
-    .user-name {
-        font-size: 0.7rem;
-        max-width: 80px;
+    body.student-body .user-name {
+        font-size: 0.82rem;
+        font-weight: 700;
+        white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+    }
+
+    body.student-body .user-role {
+        font-size: 0.62rem;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        margin-top: 1px;
+    }
+
+    body.student-body .btn-logout-pill {
+        width: auto;
+        padding: 0 16px;
+        height: 30px;
+        font-size: 0.68rem;
+        font-weight: 600;
+        flex-shrink: 0;
+        border-radius: 14px;
         white-space: nowrap;
     }
 
-    .user-role {
-        font-size: 0.5rem;
-    }
-
-    .btn-logout-pill {
-        width: auto;
-        padding: 0.25rem 0.6rem;
-        height: 26px;
-        font-size: 0.6rem;
-        flex-shrink: 0;
-    }
-
-    /* Hide hamburger - sidebar becomes inline */
-    .mobile-menu-toggle {
+    body.student-body .mobile-menu-toggle {
         display: none !important;
     }
 
-    /* Sidebar becomes inline content cards */
-    .sidebar-panel {
-        display: none !important; /* Hide traditional sidebar on mobile */
+    body.student-body .sidebar-panel {
+        display: none !important;
+        top: 115px;
+        height: calc(100vh - 115px);
     }
 
-    .sidebar-overlay {
+    body.student-body .sidebar-overlay {
         display: none !important;
     }
 
-    .content-panel {
+    body.student-body .app-body {
+        min-height: calc(100vh - 115px);
+    }
+
+    body.student-body .content-panel {
         margin-left: 0 !important;
         padding: 1rem !important;
-        min-height: calc(100vh - 50px);
+        min-height: calc(100vh - 115px);
         width: 100% !important;
     }
 
     /* Mobile module cards section */
-    .mobile-module-section {
+    body.student-body .mobile-module-section {
         display: block !important;
         background: rgba(143, 188, 143, 0.15);
         border: 1px solid rgba(143, 188, 143, 0.3);
@@ -226,7 +282,6 @@
         line-height: 1.4;
     }
 
-    /* BAB cards in 2-column grid */
     .mobile-bab-grid {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -259,77 +314,77 @@
         font-size: 0.65rem;
     }
 
-    .main-learning-area {
+    body.student-body .main-learning-area {
         padding: 1rem;
         margin-bottom: 0.75rem;
         border-radius: 12px;
     }
 
-    .content-title {
+    body.student-body .content-title {
         font-size: 1.15rem;
     }
 
-    .content-meta {
+    body.student-body .content-meta {
         flex-wrap: wrap;
         gap: 0.35rem;
         font-size: 0.75rem;
     }
 
-    .material-content {
+    body.student-body .material-content {
         font-size: 0.85rem;
         line-height: 1.5;
     }
 
-    .material-content h1 { font-size: 1.25rem; }
-    .material-content h2 { font-size: 1.1rem; }
-    .material-content h3 { font-size: 0.95rem; }
+    body.student-body .material-content h1 { font-size: 1.25rem; }
+    body.student-body .material-content h2 { font-size: 1.1rem; }
+    body.student-body .material-content h3 { font-size: 0.95rem; }
 
-    .bab-pill {
+    body.student-body .bab-pill {
         padding: 8px 10px;
         font-size: 0.7rem;
     }
 
-    .subbab-item {
+    body.student-body .subbab-item {
         padding: 6px 8px;
         font-size: 0.65rem;
     }
 
     /* QUIZ RESPONSIVE */
-    .quiz-section {
+    body.student-body .quiz-section {
         padding: 0.75rem;
         margin-top: 1rem;
         margin-bottom: 1rem;
     }
 
-    .quiz-title {
+    body.student-body .quiz-title {
         font-size: 0.95rem;
     }
 
-    .quiz-question {
+    body.student-body .quiz-question {
         padding: 0.75rem;
     }
 
-    .question-text {
+    body.student-body .question-text {
         font-size: 0.85rem;
     }
 
-    .quiz-option {
+    body.student-body .quiz-option {
         padding: 8px 10px;
         font-size: 0.8rem;
     }
 
-    .btn {
+    body.student-body .btn {
         padding: 6px 14px;
         font-size: 0.75rem;
     }
 
     /* NAVIGATION */
-    .footer-nav {
+    body.student-body .footer-nav {
         flex-direction: row;
         gap: 0.5rem;
     }
 
-    .nav-btn {
+    body.student-body .nav-btn {
         padding: 6px 14px;
         font-size: 0.75rem;
     }
@@ -342,7 +397,6 @@
         gap: 0.875rem;
     }
 
-    /* Header: card style, 2 baris */
     body.teacher-body .app-header {
         height: auto !important;
         flex-direction: column !important;
@@ -356,7 +410,6 @@
         margin-bottom: 0;
     }
 
-    /* Baris 1: icon + DASHBOARD + subtitle */
     body.teacher-body .header-brand {
         display: flex;
         align-items: center;
@@ -388,7 +441,6 @@
         margin-top: 2px;
     }
 
-    /* Baris 2: avatar + nama/role + tombol Keluar */
     body.teacher-body .header-user {
         display: flex;
         align-items: center;
@@ -429,7 +481,6 @@
         letter-spacing: 0.5px;
     }
 
-    /* Tombol Keluar - pill dengan icon + teks */
     body.teacher-body .btn-logout-icon {
         display: flex !important;
         align-items: center;
@@ -451,7 +502,6 @@
         display: inline !important;
     }
 
-    /* Page title */
     body.teacher-body .page-title {
         color: #2c3527;
         font-size: 1.4rem;
@@ -460,7 +510,6 @@
         margin-bottom: 0;
     }
 
-    /* Filter card */
     body.teacher-body .filter-card {
         background: #ddebd3 !important;
         border: 1px solid rgba(143, 188, 143, 0.25) !important;
@@ -524,12 +573,12 @@
         background: #3c5e3c !important;
     }
 
-    /* Data card */
     body.teacher-body .data-card {
         background: #ddebd3 !important;
         border: 1px solid rgba(143, 188, 143, 0.25) !important;
         border-radius: 16px !important;
         padding: 1rem 1.1rem !important;
+        overflow: hidden;
     }
 
     body.teacher-body .data-title {
@@ -554,26 +603,12 @@
         font-size: 0.75rem;
     }
 
-    .result-table {
-        font-size: 0.75rem;
-    }
-
-    .result-table th,
-    .result-table td {
-        padding: 0.5rem 0.4rem;
-        white-space: nowrap;
-    }
-
-    /* Mobile: table scrollable di dalam card, tidak meluber */
-    body.teacher-body .data-card {
-        overflow: hidden;
-    }
-
     body.teacher-body #activity-table {
         display: block;
         width: 100%;
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
+        font-size: 0.75rem;
     }
 
     body.teacher-body #activity-table thead,
@@ -600,28 +635,28 @@
         border-bottom: 1px solid rgba(143, 188, 143, 0.3);
     }
 
-    /* LOGIN/REGISTER */
-    .register-container,
-    .login-container {
+    /* LOGIN / REGISTER */
+    body.auth-body .register-container,
+    body.auth-body .login-container {
         padding: 0.75rem;
     }
 
-    .register-card,
-    .login-card {
+    body.auth-body .register-card,
+    body.auth-body .login-card {
         padding: 1.25rem;
     }
 
-    .logo h1 {
+    body.auth-body .logo h1 {
         font-size: 1.35rem;
     }
 
-    .form-control {
+    body.auth-body .form-control {
         padding: 10px 14px;
         font-size: 0.9rem;
     }
 
-    .btn-register,
-    .btn-login {
+    body.auth-body .btn-register,
+    body.auth-body .btn-login {
         width: 100%;
         padding: 10px;
     }
@@ -629,98 +664,37 @@
 
 /* ===== SMALL MOBILE (max-width: 480px) ===== */
 @media (max-width: 480px) {
-    /* STUDENT DASHBOARD - EXTRA COMPACT */
-    .app-header {
-        height: 46px;
-        padding: 0 0.6rem;
+    /* STUDENT DASHBOARD - COMPACT */
+    body.student-body .app-header {
+        padding: 12px 1rem 10px 1rem;
     }
 
-    .brand-icon {
-        width: 26px;
-        height: 26px;
-        border-radius: 6px;
+    body.student-body .content-panel {
+        padding: 0.6rem !important;
     }
 
-    .brand-text h1 {
-        font-size: 0.75rem;
-    }
-
-    .brand-text p {
-        font-size: 0.45rem;
-    }
-
-    .header-user {
-        gap: 0.4rem;
-    }
-
-    .user-avatar {
-        width: 26px;
-        height: 26px;
-    }
-
-    .btn-logout-pill {
-        width: 46px;
-        height: 22px;
-        font-size: 0.55rem;
-    }
-
-    .mobile-menu-toggle {
-        width: 30px;
-        height: 30px;
-        font-size: 1rem;
-        margin-right: 0.2rem;
-    }
-
-    .sidebar-panel {
-        width: 220px;
-        top: 46px;
-        height: calc(100vh - 46px);
-        padding: 0.6rem 0.4rem;
-    }
-
-    .sidebar-overlay {
-        top: 46px;
-        height: calc(100vh - 46px);
-    }
-
-    .content-panel {
-        min-height: calc(100vh - 46px);
-        padding: 0.6rem;
-    }
-
-    .main-learning-area {
+    body.student-body .main-learning-area {
         padding: 0.75rem;
         margin-bottom: 0.6rem;
     }
 
-    .content-title {
+    body.student-body .content-title {
         font-size: 1.05rem;
     }
 
-    .material-content {
+    body.student-body .material-content {
         font-size: 0.8rem;
     }
 
-    .bab-pill {
-        padding: 6px 8px;
-        font-size: 0.65rem;
-    }
-
-    .subbab-item {
-        padding: 5px 7px;
-        font-size: 0.6rem;
-    }
-
-    /* QUIZ */
-    .quiz-section {
+    body.student-body .quiz-section {
         padding: 0.6rem;
     }
 
-    .quiz-title {
+    body.student-body .quiz-title {
         font-size: 0.9rem;
     }
 
-    .quiz-option {
+    body.student-body .quiz-option {
         padding: 6px 8px;
         font-size: 0.75rem;
     }
@@ -732,63 +706,37 @@
     }
 
     body.teacher-body .main-container {
-        padding: 0.6rem;
-        margin: 0.6rem;
+        padding: 0.25rem;
     }
 
-    .page-title {
-        font-size: 1.05rem;
+    body.teacher-body .page-title {
+        font-size: 1.15rem;
     }
 
-    .result-table th,
-    .result-table td {
+    body.teacher-body #activity-table th,
+    body.teacher-body #activity-table td {
         padding: 0.4rem 0.35rem;
         font-size: 0.7rem;
     }
 
-    /* LOGIN/REGISTER */
-    .register-card,
-    .login-card {
+    /* LOGIN / REGISTER */
+    body.auth-body .register-card,
+    body.auth-body .login-card {
         padding: 1rem;
     }
 
-    .logo h1 {
+    body.auth-body .logo h1 {
         font-size: 1.2rem;
     }
 
-    .form-control {
+    body.auth-body .form-control {
         padding: 8px 12px;
         font-size: 0.85rem;
     }
 }
 
-/* ===== LANDSCAPE MOBILE ===== */
-@media (max-width: 768px) and (orientation: landscape) {
-    .app-header {
-        height: 44px;
-    }
-
-    .sidebar-panel {
-        top: 44px;
-        height: calc(100vh - 44px);
-    }
-
-    .content-panel {
-        min-height: calc(100vh - 44px);
-    }
-
-    .main-learning-area {
-        max-height: none;
-    }
-
-    .quiz-section {
-        max-height: none;
-    }
-}
-
 /* ===== TOUCH DEVICE OPTIMIZATIONS ===== */
 @media (hover: none) and (pointer: coarse) {
-    /* Larger touch targets */
     .bab-pill,
     .subbab-item,
     .quiz-option,
@@ -798,16 +746,7 @@
         min-height: 40px;
     }
 
-    /* Remove hover effects */
-    .bab-pill:hover,
-    .subbab-item:hover,
-    .quiz-option:hover {
-        background: inherit;
-    }
-
-    .bab-pill:active,
-    .subbab-item:active,
-    .quiz-option:active {
-        background: rgba(255, 255, 255, 0.15);
+    body.student-body .quiz-option:active {
+        background: rgba(143, 188, 143, 0.15);
     }
 }

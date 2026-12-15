@@ -3,12 +3,13 @@
    ============================================ */
 
 import { modules, getSubModuleById } from '../data/modules.js';
-import { getCurrentUser } from '../utils/storage.js';
-import { 
-    getStudentProgress, 
-    saveQuizResult, 
+import {
+    getCurrentUser,
+    clearCurrentUser,
+    getStudentProgress,
+    saveQuizResult,
     isSubModuleCompleted,
-    getModuleCompletionPercentage 
+    getModuleCompletionPercentage
 } from '../utils/storage.js';
 
 let currentUser = null;
@@ -293,7 +294,10 @@ window.submitQuiz = function() {
     renderModuleList();
     
     // Disable submit button
-    event.target.disabled = true;
+    const submitBtn = document.querySelector('.quiz-actions button');
+    if (submitBtn) {
+        submitBtn.disabled = true;
+    }
 };
 
 // Show quiz result
@@ -375,15 +379,9 @@ function renderNavigation() {
 // Logout function
 window.logout = function() {
     if (confirm('Yakin ingin keluar?')) {
-        localStorage.removeItem('lms_current_user');
+        clearCurrentUser();
         window.location.href = 'index.html';
     }
-};
-
-// Toggle sidebar function
-window.toggleSidebar = function() {
-    const sidebar = document.getElementById('sidebar');
-    sidebar.classList.toggle('collapsed');
 };
 
 // Handle Prev/Next navigation (lintas module)

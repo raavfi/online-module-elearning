@@ -143,7 +143,7 @@ export const modules = [
                     </p>  
 
                     <h2>B. Mengenal Struktur Trigliserida</h2>
-                    <img src="media/trigliserida.png" alt="Struktur Trigliserida">
+                    <img src="assets/media/Struktur Trigliserida.jpg" alt="Struktur Trigliserida">
                     <p>
                         Gambar itu adalah struktur dari Trigliserida.
                         <br>
