@@ -92,7 +92,7 @@
 
 /* ===== MOBILE (max-width: 768px) ===== */
 @media (max-width: 768px) {
-    /* STUDENT DASHBOARD - 2-Row Mobile Header */
+   /* STUDENT DASHBOARD - 2-Row Mobile Header */
     body.student-body .app-header {
         height: auto;
         padding: 14px 1.25rem 12px 1.25rem;
@@ -258,6 +258,7 @@
         border: 1px solid rgba(143, 188, 143, 0.3);
         border-radius: 12px;
         padding: 0.85rem 1rem;
+        font-family: inherit;
         cursor: pointer;
         transition: all 0.2s ease;
     }
@@ -281,12 +282,14 @@
         color: #4b744b;
         font-size: 0.85rem;
         font-weight: 700;
+        letter-spacing: 0.3px;
         margin-bottom: 0.2rem;
     }
 
     .mobile-module-card-desc {
         color: #5a6555;
         font-size: 0.72rem;
+        letter-spacing: 0.2px;
         line-height: 1.4;
     }
 
@@ -310,6 +313,7 @@
         border: 1px solid rgba(143, 188, 143, 0.3);
         border-radius: 12px;
         padding: 0.85rem 0.9rem;
+        font-family: inherit;
         cursor: pointer;
         transition: all 0.2s ease;
         display: flex;
@@ -341,12 +345,14 @@
         color: #2c3527;
         font-size: 0.8rem;
         font-weight: 700;
+        letter-spacing: 0.3px;
         margin-bottom: 0.2rem;
     }
 
     .mobile-bab-card-subtitle {
         color: #5a6555;
         font-size: 0.68rem;
+        letter-spacing: 0.2px;
         line-height: 1.3;
     }
 
@@ -421,97 +427,7 @@
         justify-content: center;
         width: 18px;
         height: 18px;
-        border-radius: 50%;
-        background: rgba(143, 188, 143, 0.22);
-        color: #4b744b;
-        font-size: 0.65rem;
-        font-weight: 700;
-        flex-shrink: 0;
-    }
-
-    .mobile-subbab-item.completed .subbab-indicator {
-        background: #4b744b;
-        color: #ffffff;
-    }
-
-    .mobile-subbab-title {
-        flex: 1;
-        line-height: 1.3;
-    }
-
-    body.student-body .main-learning-area {
-        padding: 1rem;
-        margin-bottom: 0.75rem;
-        border-radius: 12px;
-    }
-
-    body.student-body .content-title {
-        font-size: 1.15rem;
-    }
-
-    body.student-body .content-meta {
-        flex-wrap: wrap;
-        gap: 0.35rem;
-        font-size: 0.75rem;
-    }
-
-    body.student-body .material-content {
-        font-size: 0.85rem;
-        line-height: 1.5;
-    }
-
-    body.student-body .material-content h1 { font-size: 1.25rem; }
-    body.student-body .material-content h2 { font-size: 1.1rem; }
-    body.student-body .material-content h3 { font-size: 0.95rem; }
-
-    body.student-body .bab-pill {
-        padding: 8px 10px;
-        font-size: 0.7rem;
-    }
-
-    body.student-body .subbab-item {
-        padding: 6px 8px;
-        font-size: 0.65rem;
-    }
-
-    /* QUIZ RESPONSIVE */
-    body.student-body .quiz-section {
-        padding: 0.75rem;
-        margin-top: 1rem;
-        margin-bottom: 1rem;
-    }
-
-    body.student-body .quiz-title {
-        font-size: 0.95rem;
-    }
-
-    body.student-body .quiz-question {
-        padding: 0.75rem;
-    }
-
-    body.student-body .question-text {
-        font-size: 0.85rem;
-    }
-
-    body.student-body .quiz-option {
-        padding: 8px 10px;
-        font-size: 0.8rem;
-    }
-
-    body.student-body .btn {
-        padding: 6px 14px;
-        font-size: 0.75rem;
-    }
-
-    /* NAVIGATION */
-    body.student-body .footer-nav {
-        flex-direction: row;
-        gap: 0.5rem;
-    }
-
-    body.student-body .nav-btn {
-        padding: 6px 14px;
-        font-size: 0.75rem;
+        border-radius: 50
     }
 
     /* TEACHER DASHBOARD - Mobile Layout */

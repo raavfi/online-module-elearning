@@ -5,6 +5,8 @@
 :root {
     /* ===== COLORS - Tema Sage Green, Cream, Putih ===== */
     
+    @import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap');
+
     /* Primary Colors - Sage Green */
     --color-primary: #8fbc8f;
     --color-primary-hover: #6a996a;

@@ -3,7 +3,7 @@
    Monitoring aktivitas quiz siswa
    ============================================ */
 
-import { getCurrentUser, clearCurrentUser, getAllQuizResults } from '../utils/storage.js';
+import { getCurrentUser, clearCurrentUser, getAllQuizResults } from '../utils/auth.js';
 import { getAllStudents } from '../data/users.js';
 import { modules, getSubModuleById } from '../data/modules.js';
 
