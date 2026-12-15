@@ -11,6 +11,7 @@ let currentUser = null;
 let allStudents = [];
 let allResults = [];
 let filteredResults = [];
+let activityLoadFailed = false;
 
 // Init
 async function init() {
@@ -28,9 +29,16 @@ async function init() {
         teacherNameEl.textContent = currentUser.name.toUpperCase();
     }
 
-    allStudents = await getAllStudents();
+    try {
+        allStudents = await getAllStudents();
+        await loadActivityLog();
+    } catch (error) {
+        console.error('Failed to load teacher dashboard data:', error);
+        activityLoadFailed = true;
+        renderActivityError('Gagal memuat data aktivitas. Periksa koneksi Supabase lalu muat ulang halaman.');
+    }
+
     populateFilters();
-    await loadActivityLog();
 
     document.getElementById('student-filter')?.addEventListener('change', window.applyFilter);
     document.getElementById('module-filter')?.addEventListener('change', window.applyFilter);
@@ -40,10 +48,24 @@ async function init() {
 // Load activity log
 async function loadActivityLog() {
     const data = await getAllQuizResults();
-    allResults = Array.isArray(data) ? data : [];
+    allResults = data;
     filteredResults = [...allResults];
 
     renderActivityTable();
+}
+
+function renderActivityError(message) {
+    const tbody = document.getElementById('activity-body');
+    if (!tbody) return;
+
+    const row = document.createElement('tr');
+    const cell = document.createElement('td');
+    cell.colSpan = 7;
+    cell.className = 'empty-state';
+    cell.setAttribute('role', 'alert');
+    cell.textContent = message;
+    row.appendChild(cell);
+    tbody.replaceChildren(row);
 }
 
 // Populate filter dropdowns
@@ -106,7 +128,7 @@ function renderActivityTable() {
         const subModule = getSubModuleById(moduleId, subModuleId);
         const date = new Date(result.complete_at || result.timestamp || 0);
         const score = Number(result.quiz_score ?? result.score ?? 0);
-        const totalQuestions = result.totalQuestions ?? subModule?.quiz?.length;
+        const totalQuestions = result.totalQuestions ?? subModule?.quiz?.questions?.length;
         const scoreText = totalQuestions ? `${score}/${totalQuestions}` : `${score}`;
 
         return `
@@ -129,6 +151,8 @@ function renderActivityTable() {
 
 // Apply filters
 window.applyFilter = function() {
+    if (activityLoadFailed) return;
+
     const studentVal = document.getElementById('student-filter')?.value ?? 'all';
     const moduleVal = document.getElementById('module-filter')?.value ?? 'all';
 

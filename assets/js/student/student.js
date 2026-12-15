@@ -8,8 +8,7 @@ import {
     clearCurrentUser,
     getStudentProgress,
     saveQuizResult,
-    isSubModuleCompleted,
-    getModuleCompletionPercentage
+    isSubModuleCompletedSync
 } from '../utils/storage.js';
 
 let currentUser = null;
@@ -32,7 +31,7 @@ const BOOK_SVG = `
 `;
 
 // Init
-function init() {
+async function init() {
     currentUser = getCurrentUser();
     
     // Redirect jika belum login atau bukan siswa
@@ -41,8 +40,20 @@ function init() {
         return;
     }
     
-    // Set nama user di header
-    document.getElementById('student-name').textContent = currentUser.name.toUpperCase();
+    const studentNameEl = document.getElementById('student-name');
+    if (!studentNameEl) {
+        console.error('Student portal initialization failed: missing student-name element');
+        return;
+    }
+
+    studentNameEl.textContent = currentUser.name.toUpperCase();
+
+    try {
+        await getStudentProgress(currentUser.id, modules);
+    } catch (error) {
+        console.error('Failed to load student progress:', error);
+        window.alert('Progress belum dapat dimuat. Periksa koneksi Supabase lalu muat ulang halaman.');
+    }
     
     // Render module list dan content
     loadFirstModule();
@@ -81,7 +92,7 @@ function renderSidebarList() {
 
         const subMenuHTML = module.subModules.map(sub => {
             const isSubActive = Boolean(hasActiveSub && currentSubModule.id === sub.id);
-            const isCompleted = isSubModuleCompleted(currentUser.id, module.id, sub.id);
+            const isCompleted = isSubModuleCompletedSync(currentUser.id, module.id, sub.id);
 
             return `
                 <button type="button" class="subbab-item ${isSubActive ? 'active' : ''} ${isCompleted ? 'completed' : ''}"
@@ -115,7 +126,7 @@ function renderMobileSubItems(module) {
 
     return module.subModules.map(sub => {
         const isSubActive = Boolean(hasActiveParent && currentSubModule.id === sub.id);
-        const isCompleted = isSubModuleCompleted(currentUser.id, module.id, sub.id);
+        const isCompleted = isSubModuleCompletedSync(currentUser.id, module.id, sub.id);
 
         return `
             <button type="button" class="mobile-subbab-item ${isSubActive ? 'active' : ''} ${isCompleted ? 'completed' : ''}"
@@ -245,7 +256,7 @@ window.loadModule = function(moduleId) {
 window.loadSubModule = function(moduleId, subModuleId) {
     // Cek jika mencoba lompat ke submodule tertentu yang punya quiz belum selesai sebelumnya
     if (currentSubModule && currentSubModule.quiz) {
-        const isCompleted = isSubModuleCompleted(currentUser.id, currentModule.id, currentSubModule.id);
+        const isCompleted = isSubModuleCompletedSync(currentUser.id, currentModule.id, currentSubModule.id);
         if (!isCompleted && (moduleId > currentModule.id || (moduleId === currentModule.id && subModuleId > currentSubModule.id))) {
             alert('Anda harus menyelesaikan quiz di materi saat ini terlebih dahulu!');
             return;
@@ -264,7 +275,7 @@ window.loadSubModule = function(moduleId, subModuleId) {
     expandedModuleId = moduleId;
     
     const contentArea = document.getElementById('learning-content');
-    const isCompleted = isSubModuleCompleted(currentUser.id, moduleId, subModuleId);
+    const isCompleted = isSubModuleCompletedSync(currentUser.id, moduleId, subModuleId);
     
     contentArea.innerHTML = `
         <div class="content-header">
@@ -344,7 +355,7 @@ window.selectAnswer = function(questionId, optionIndex) {
 };
 
 // Submit quiz
-window.submitQuiz = function() {
+window.submitQuiz = async function() {
     const quiz = currentSubModule.quiz;
     const questions = quiz.questions;
     
@@ -381,24 +392,39 @@ window.submitQuiz = function() {
     const passed = correctCount >= quiz.passingScore;
     
     // Simpan hasil
-    saveQuizResult(
-        currentUser.id,
-        currentModule.id,
-        currentSubModule.id,
-        correctCount,
-        questions.length,
-        passed
-    );
+    let saveError = null;
+    try {
+        await saveQuizResult(
+            currentUser.id,
+            currentModule.id,
+            currentSubModule.id,
+            correctCount,
+            questions.length,
+            passed
+        );
+    } catch (error) {
+        console.error('Failed to save quiz result:', error);
+        saveError = error;
+    }
     
     // Tampilkan hasil
     showQuizResult(correctCount, questions.length, passed);
+
+    if (saveError) {
+        const resultDiv = document.getElementById('quiz-result');
+        const errorMessage = document.createElement('p');
+        errorMessage.className = 'quiz-save-error';
+        errorMessage.setAttribute('role', 'alert');
+        errorMessage.textContent = 'Hasil quiz tidak tersimpan. Periksa koneksi lalu coba submit lagi.';
+        resultDiv?.appendChild(errorMessage);
+    }
     
     // Update module list
     renderModuleList();
     
     // Disable submit button
     const submitBtn = document.querySelector('.quiz-actions button');
-    if (submitBtn) {
+    if (submitBtn && !saveError) {
         submitBtn.disabled = true;
     }
 };
@@ -406,6 +432,7 @@ window.submitQuiz = function() {
 // Show quiz result
 function showQuizResult(score, total, passed) {
     const resultDiv = document.getElementById('quiz-result');
+    if (!resultDiv) return;
     
     resultDiv.innerHTML = `
         <div class="quiz-result ${passed ? 'passed' : 'failed'}">
@@ -515,7 +542,7 @@ window.handleNav = function(direction) {
     if (direction === 'next') {
         // Check quiz completion for current submodule (skip if noQuiz)
         if (currentSubModule.quiz && !currentModule.noQuiz) {
-            const isCompleted = isSubModuleCompleted(currentUser.id, currentModule.id, currentSubModule.id);
+            const isCompleted = isSubModuleCompletedSync(currentUser.id, currentModule.id, currentSubModule.id);
             if (!isCompleted) {
                 alert('Anda harus menyelesaikan quiz terlebih dahulu untuk melanjutkan!');
                 return;

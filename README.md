@@ -1,209 +1,127 @@
-# LMS Modular - Learning Management System
+<div align="center">
 
-LMS interaktif dengan interface siswa dan guru. Dibangun dengan HTML, CSS, dan vanilla JavaScript.
+# Online Module E-Learning
 
-## 🚀 Fitur
+### Modul pembelajaran interaktif untuk siswa, dengan pemantauan aktivitas quiz untuk guru.
 
-### Portal Siswa
-- ✅ Akses modul pembelajaran
-- ✅ Scroll materi seperti NetAcad
-- ✅ Quiz di akhir setiap sub bab (2-3 soal)
-- ✅ Progress tracking otomatis
-- ✅ Responsive (laptop & mobile)
+Portal e-learning statis yang menggabungkan materi, quiz, dan pencatatan progres melalui Supabase.
 
-### Portal Guru
-- ✅ Monitor aktivitas siswa
-- ✅ Lihat log quiz siswa
-- ✅ Filter berdasarkan siswa/modul
-- ✅ Dashboard sederhana
+<p>
+  <img src="https://img.shields.io/badge/HTML5-static%20site-e34f26?logo=html5&logoColor=white" alt="HTML5">
+  <img src="https://img.shields.io/badge/CSS3-responsive-1572b6?logo=css3&logoColor=white" alt="CSS3">
+  <img src="https://img.shields.io/badge/JavaScript-ES%20modules-f7df1e?logo=javascript&logoColor=black" alt="JavaScript">
+  <img src="https://img.shields.io/badge/Database-Supabase-3ecf8e?logo=supabase&logoColor=white" alt="Supabase">
+  <img src="https://img.shields.io/badge/Deploy-Vercel-black?logo=vercel&logoColor=white" alt="Vercel">
+</p>
 
-## 📁 Struktur Folder
+</div>
 
+## Gambaran Proyek
+
+Online Module E-Learning menyediakan dua pengalaman sesuai peran:
+
+| Portal siswa | Dashboard guru |
+|---|---|
+| Menjelajahi materi dan subbab pembelajaran. | Melihat catatan aktivitas quiz siswa. |
+| Menjawab quiz dan melihat hasilnya. | Memfilter aktivitas berdasarkan siswa atau modul. |
+| Melihat status penyelesaian materi. | Memantau nilai dan status kelulusan. |
+
+Tampilan dibuat responsif untuk desktop dan perangkat mobile. Frontend menggunakan HTML, CSS, dan JavaScript tanpa framework atau proses build.
+
+## Preview
+
+Tambahkan tangkapan layar ke folder `docs/` dengan nama berikut. Bagian ini siap menampilkan gambar setelah file tersedia:
+
+| Tampilan | File screenshot |
+|---|---|
+| Portal siswa | `docs/preview-student.png` |
+| Dashboard guru | `docs/preview-teacher.png` |
+
+<!-- Setelah screenshot ditambahkan, tampilkan dengan:
+![Preview portal siswa](docs/preview-student.png)
+![Preview dashboard guru](docs/preview-teacher.png)
+-->
+
+## Arsitektur Sistem
+
+```text
+Siswa/Guru
+    │
+    ├── index.html → login.html / register.html
+    ├── student.html → materi + quiz → Supabase (progress)
+    └── teacher.html → filter aktivitas ← Supabase (users + progress)
+                              │
+                              └── assets/js/utils/supabase.js
+                                  Supabase client via public anon key
 ```
-lms-modular/
-├── index.html              # Landing page & login
-├── student.html            # Portal siswa
-├── teacher.html            # Portal guru
-├── README.md              # Dokumentasi ini
-│
+
+Materi dan soal quiz didefinisikan di `assets/js/data/modules.js`. Akun dan progres dibaca atau ditulis melalui modul Supabase di `assets/js/data/users.js` dan `assets/js/utils/storage.js`. Sesi login disimpan di `sessionStorage`.
+
+## Struktur Repository
+
+```text
+.
+├── .gitignore
+├── README.md
+├── index.html
+├── login.html
+├── register.html
+├── student.html
+├── teacher.html
 ├── assets/
 │   ├── css/
-│   │   ├── variables.css  # ⚙️ EDIT WARNA DI SINI
-│   │   ├── global.css     # Styling dasar
-│   │   ├── components.css # Komponen UI
-│   │   ├── student.css    # Style portal siswa
-│   │   └── teacher.css    # Style portal guru
-│   │
-│   └── js/
-│       ├── app.js         # Router & login
-│       │
-│       ├── data/
-│       │   ├── modules.js  # ⚙️ EDIT MATERI & QUIZ DI SINI
-│       │   └── users.js    # Data user demo
-│       │
-│       ├── utils/
-│       │   └── storage.js  # LocalStorage functions
-│       │
-│       ├── student/
-│       │   └── student.js  # Logic portal siswa
-│       │
-│       └── teacher/
-│           └── teacher.js  # Logic portal guru
+│   │   ├── auth.css
+│   │   ├── components.css
+│   │   ├── responsive.css
+│   │   ├── student.css
+│   │   ├── teacher.css
+│   │   └── variables.css
+│   ├── js/
+│   │   ├── auth.js
+│   │   ├── components.js
+│   │   ├── data/
+│   │   │   ├── modules.js
+│   │   │   └── users.js
+│   │   ├── student/
+│   │   │   └── student.js
+│   │   ├── teacher/
+│   │   │   └── teacher.js
+│   │   └── utils/
+│   │       ├── storage.js
+│   │       └── supabase.js
+│   └── media/
+│       └── Struktur Trigliserida.jpg
+├── docs/
+│   └── .gitkeep
+└── supabase/
+    └── 001_init.sql
 ```
 
-## 🎨 Cara Edit Warna
+## Setup Supabase
 
-Buka file `assets/css/variables.css` dan edit bagian ini:
+1. Buat proyek di [Supabase](https://supabase.com/).
+2. Jalankan `supabase/001_init.sql` melalui **SQL Editor** untuk membuat tabel `users` dan `progress`, kebijakan RLS, serta akun demo.
+3. Isi URL proyek dan public anon/publishable key di `assets/js/utils/supabase.js`.
 
-```css
-:root {
-    /* Primary Colors - Warna utama */
-    --color-primary: #3b82f6;        /* Biru */
-    --color-primary-hover: #2563eb;  /* Biru gelap */
-    --color-primary-light: #dbeafe;  /* Biru muda */
-    
-    /* Secondary Colors */
-    --color-secondary: #8b5cf6;      /* Ungu */
-    
-    /* Success/Error/Warning */
-    --color-success: #10b981;        /* Hijau */
-    --color-error: #ef4444;          /* Merah */
-    --color-warning: #f59e0b;        /* Kuning */
-    
-    /* Background & Text */
-    --color-background: #ffffff;     /* Putih */
-    --color-text: #1f2937;          /* Hitam */
-}
-```
+Frontend memakai public anon key; jangan pernah menaruh service-role key atau kredensial server di JavaScript yang dikirim ke browser. Kebijakan pada skrip SQL saat ini mengizinkan operasi anon untuk aplikasi frontend statis. Tinjau kebijakan tersebut sebelum menggunakan data atau akun sungguhan.
 
-## 📚 Cara Edit Materi & Quiz
+## Menjalankan Secara Lokal
 
-Buka file `assets/js/data/modules.js`:
+Jalankan situs melalui server HTTP lokal; modul JavaScript ES tidak berjalan dengan benar jika halaman dibuka langsung menggunakan `file://`. Pilih salah satu:
 
-### Tambah Modul Baru:
-```javascript
-{
-    id: 3,  // ID unik
-    title: "Modul 3: Judul Modul",
-    description: "Deskripsi singkat",
-    locked: false,
-    subModules: [ /* isi sub modul */ ]
-}
-```
+- **VS Code Live Server:** buka folder proyek di VS Code, lalu pilih **Go Live**.
+- **Laragon:** letakkan folder proyek di direktori `www`, jalankan Laragon, lalu buka proyek melalui alamat lokal yang disediakan.
+- **`npx serve .`:** dari root proyek, jalankan:
 
-### Tambah Sub Modul:
-```javascript
-{
-    id: 1,
-    title: "3.1 Judul Sub Bab",
-    content: `
-        <h2>Judul</h2>
-        <p>Isi materi di sini...</p>
-        <ul>
-            <li>Point 1</li>
-            <li>Point 2</li>
-        </ul>
-    `,
-    quiz: {
-        questions: [ /* isi soal */ ],
-        passingScore: 2  // Minimal benar untuk lulus
-    }
-}
-```
+  ```bash
+  npx serve .
+  ```
 
-### Tambah Soal Quiz:
-```javascript
-{
-    id: 1,
-    question: "Pertanyaan di sini?",
-    options: [
-        "Pilihan A",
-        "Pilihan B",
-        "Pilihan C",
-        "Pilihan D"
-    ],
-    correctAnswer: 0  // Index jawaban benar (0 = A, 1 = B, dst)
-}
-```
+  Buka alamat lokal yang ditampilkan di terminal.
 
-## 👥 Akun Demo
+## Deploy ke Vercel
 
-Gunakan akun ini untuk testing di login page:
-
-### Siswa (Student Portal)
-- **Email:** `ahmad@student.com`
-- **Password:** `student123`
-
-Akun siswa lain:
-- `siti@student.com` / `student123`
-- `budi@student.com` / `student123`
-
-### Guru (Teacher Portal)
-- **Email:** `sarah@teacher.com`
-- **Password:** `teacher123`
-
-## 🚀 Cara Menjalankan
-
-1. Buka browser: `http://localhost:3000`
-2. Login dengan salah satu akun demo di atas
-3. Selesai!
-
-**Catatan:** Jika error, pastikan Vite dev server sudah berjalan:
-```bash
-npm run dev
-```
-
-## 📱 Responsive
-
-Web otomatis menyesuaikan tampilan untuk:
-- 💻 Desktop/Laptop
-- 📱 Tablet
-- 📱 Mobile
-
-## 💾 Data Storage
-
-Data progress dan quiz tersimpan di **localStorage** browser. Data akan hilang jika:
-- Clear browser cache
-- Menggunakan private/incognito mode
-- Pindah browser/device
-
-Untuk production, ganti dengan backend API.
-
-## ⚙️ Kustomisasi Lanjutan
-
-### Edit Layout:
-- `assets/css/global.css` - Grid, spacing, container
-
-### Edit Komponen:
-- `assets/css/components.css` - Button, card, input, dll
-
-### Edit Fungsi:
-- `assets/js/student/student.js` - Logic siswa
-- `assets/js/teacher/teacher.js` - Logic guru
-- `assets/js/utils/storage.js` - Data management
-
-## 📋 Catatan
-
-- ✅ Ultra modular & terstruktur
-- ✅ Komentar lengkap di setiap file
-- ✅ Mudah di-edit tanpa coding mendalam
-- ✅ Siap pakai tanpa build tool
-- ⚠️ Untuk production, tambahkan backend API
-- ⚠️ Untuk production, tambahkan proper authentication
-
-## 🆘 Troubleshooting
-
-**Quiz tidak muncul?**
-- Cek `modules.js`, pastikan property `quiz` ada
-
-**Progress tidak tersimpan?**
-- Cek localStorage tidak disabled di browser
-- Jangan gunakan incognito mode
-
-**Styling tidak muncul?**
-- Cek path CSS di HTML sudah benar
-- Refresh browser (Ctrl+F5)
-
----
-
-**Dibuat dengan ❤️ menggunakan vanilla HTML, CSS, JS**
+1. Impor repository ini di [Vercel](https://vercel.com/).
+2. Gunakan root repository sebagai **Root Directory** dan deploy sebagai situs statis.
+3. Tidak diperlukan build command maupun output directory.
+4. Pastikan URL Supabase dan public anon key sudah diatur di `assets/js/utils/supabase.js`, lalu deploy.

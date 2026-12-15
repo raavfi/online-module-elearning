@@ -11,16 +11,23 @@ function sanitizeSessionUser(user) {
 
 // Fungsi untuk validasi login — 100% Supabase
 export async function validateLogin(email, password) {
-    const normalizedEmail = email.trim().toLowerCase();
+    const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+    if (!normalizedEmail || typeof password !== 'string' || !password) {
+        return { success: false, message: 'Email atau password salah!' };
+    }
+
     const hashedPassword = await sha256(password);
 
-    // Cek di Supabase
     const { data: user, error } = await supabase
         .from('users')
         .select('*')
         .eq('email', normalizedEmail)
         .eq('password', hashedPassword)
         .single();
+
+    if (error && error.code !== 'PGRST116') {
+        throw error;
+    }
 
     if (user) {
         return { success: true, user: sanitizeSessionUser(user) };
@@ -31,11 +38,10 @@ export async function validateLogin(email, password) {
 
 // Fungsi untuk registrasi siswa baru
 export async function registerStudent(fullname, email, password) {
-    const trimmedName = fullname.trim();
-    const trimmedEmail = email.trim().toLowerCase();
-    const hashedPassword = await sha256(password);
+    const trimmedName = typeof fullname === 'string' ? fullname.trim() : '';
+    const trimmedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
 
-    if (!trimmedName || !trimmedEmail || !password) {
+    if (!trimmedName || !trimmedEmail || typeof password !== 'string' || !password) {
         return { success: false, message: "Semua field harus diisi!" };
     }
 
@@ -47,11 +53,15 @@ export async function registerStudent(fullname, email, password) {
         return { success: false, message: "Email tidak valid!" };
     }
 
-    // Cek apakah email sudah terdaftar di Supabase
+    const hashedPassword = await sha256(password);
     const { data: existingUsers, error } = await supabase
         .from('users')
-        .select('*')
+        .select('id')
         .eq('email', trimmedEmail);
+
+    if (error) {
+        throw error;
+    }
 
     if (existingUsers && existingUsers.length > 0) {
         return { success: false, message: "Email sudah terdaftar!" };
@@ -65,15 +75,18 @@ export async function registerStudent(fullname, email, password) {
         return { success: false, message: "Gagal mendaftar: " + insertError.message };
     }
 
-    // Fetch user yang baru diinsert untuk mendapatkan ID
-    const { data: newUser } = await supabase
+    const { data: newUser, error: fetchError } = await supabase
         .from('users')
-        .select('*')
+        .select('id, name, email, role')
         .eq('email', trimmedEmail)
         .single();
 
+    if (fetchError) {
+        throw fetchError;
+    }
+
     if (!newUser) {
-        return { success: false, message: "Gagal mendaftar" };
+        throw new Error('Akun berhasil dibuat, tetapi data akun tidak dapat dimuat.');
     }
 
     return { success: true, user: sanitizeSessionUser(newUser) };
@@ -81,21 +94,29 @@ export async function registerStudent(fullname, email, password) {
 
 // Fungsi untuk mendapatkan user berdasarkan ID — 100% Supabase
 export async function getUserById(userId) {
-    const { data: user } = await supabase
+    const { data: user, error } = await supabase
         .from('users')
-        .select('*')
+        .select('id, name, email, role')
         .eq('id', userId)
         .single();
+
+    if (error && error.code !== 'PGRST116') {
+        throw error;
+    }
 
     return user || null;
 }
 
 // Fungsi untuk mendapatkan semua siswa (untuk teacher dashboard) — 100% Supabase
 export async function getAllStudents() {
-    const { data: registeredStudents } = await supabase
+    const { data: registeredStudents, error } = await supabase
         .from('users')
-        .select('*')
+        .select('id, name, email, role')
         .eq('role', 'student');
+
+    if (error) {
+        throw error;
+    }
 
     return registeredStudents || [];
 }
