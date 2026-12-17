@@ -647,7 +647,7 @@ export const modules = [
                         </li>    
                         <li><strong>Esterifikasi</strong>
                             <br>
-                            <img src="" alt="FOTO PERSAMAAN REAKSI">
+                            <!-- <img src="" alt="FOTO PERSAMAAN REAKSI"> -->
                             <p>
                                 Esterifikasi merupakan reaksi kimia antara asam karboksilat dengan alkohol yang menghasilkan ester dan air.
                                 Dalam pengolahan minyak jelantah, proses esterifikasi dapat digunakan untuk mengurangi kandungan asam lemak bebas 
@@ -668,7 +668,7 @@ export const modules = [
                         </li>
                         <li><strong>Transesterifikasi</strong>
                             <br>
-                            <img src="" alt="FOTO PERSAMAAN REAKSI">
+                            <!-- <img src="" alt="FOTO PERSAMAAN REAKSI"> -->
                             <p> 
                                 Transesterifikasi merupakan reaksi antara trigliserida dalam minyak dengan alkohol untuk menghasilkan 
                                 ester dan gliserol. Dalam pembuatan biodiesel, alkohol yang sering digunakan adalah metanol. Reaksi ini 

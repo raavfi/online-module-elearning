@@ -714,11 +714,18 @@ window.closeSidebar = function() {
     if (overlay) overlay.classList.remove('visible');
 };
 
-// Close sidebar on navigation
-window.addEventListener('resize', () => {
+// Close sidebar on window resize - with cleanup
+const handleResizeCloseSidebar = () => {
     if (window.innerWidth > 768) {
         closeSidebar();
     }
+};
+
+window.addEventListener('resize', handleResizeCloseSidebar);
+
+// Cleanup on page unload
+window.addEventListener('pagehide', () => {
+    window.removeEventListener('resize', handleResizeCloseSidebar);
 });
 
 // Select direct module from mobile cards
