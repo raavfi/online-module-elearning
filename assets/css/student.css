@@ -8,6 +8,38 @@
     box-sizing: border-box;
 }
 
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeOutDown {
+    from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+}
+
 body.student-body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     background: linear-gradient(135deg, #f5f7f2 0%, #e8ebe3 50%, #f0f2eb 100%);
@@ -176,7 +208,7 @@ body.student-body .user-role {
     letter-spacing: normal;
     text-align: left;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: all 240ms ease;
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -245,7 +277,7 @@ body.student-body .user-role {
     align-items: center;
     justify-content: center;
     color: #4d784d;
-    transition: transform 0.2s ease;
+    transition: transform 240ms ease;
 }
 
 .bab-group.expanded .bab-expand-icon {
@@ -255,7 +287,7 @@ body.student-body .user-role {
 .subbab-list {
     max-height: 0;
     overflow: hidden;
-    transition: max-height 0.3s ease;
+    transition: max-height 240ms ease, padding 240ms ease;
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
@@ -268,6 +300,18 @@ body.student-body .user-role {
     padding-top: 0.5rem;
     padding-bottom: 0.25rem;
 }
+
+.subbab-list:not(.visible) .subbab-item {
+    animation: fadeOutDown 240ms ease forwards;
+    animation-delay: 0ms;
+}
+
+.subbab-list:not(.visible) .subbab-item:nth-child(1) { animation-delay: 0ms; }
+.subbab-list:not(.visible) .subbab-item:nth-child(2) { animation-delay: 20ms; }
+.subbab-list:not(.visible) .subbab-item:nth-child(3) { animation-delay: 40ms; }
+.subbab-list:not(.visible) .subbab-item:nth-child(4) { animation-delay: 60ms; }
+.subbab-list:not(.visible) .subbab-item:nth-child(5) { animation-delay: 80ms; }
+.subbab-list:not(.visible) .subbab-item:nth-child(n+6) { animation-delay: 100ms; }
 
 .subbab-item {
     width: 100%;
@@ -326,9 +370,34 @@ body.student-body .user-role {
     color: #2c3527;
 }
 
-.subbab-item.completed .subbab-indicator {
-    background: #4b744b;
-    color: #ffffff;
+.subbab-list.visible .subbab-item,
+.mobile-subbab-panel.visible .mobile-subbab-item {
+    animation: fadeInUp 240ms ease forwards;
+    opacity: 0;
+}
+
+.subbab-list.visible .subbab-item:nth-child(1) { animation-delay: 0ms; }
+.subbab-list.visible .subbab-item:nth-child(2) { animation-delay: 20ms; }
+.subbab-list.visible .subbab-item:nth-child(3) { animation-delay: 40ms; }
+.subbab-list.visible .subbab-item:nth-child(4) { animation-delay: 60ms; }
+.subbab-list.visible .subbab-item:nth-child(5) { animation-delay: 80ms; }
+.subbab-list.visible .subbab-item:nth-child(n+6) { animation-delay: 100ms; }
+
+.mobile-subbab-panel.visible .mobile-subbab-item:nth-child(1) { animation-delay: 0ms; }
+.mobile-subbab-panel.visible .mobile-subbab-item:nth-child(2) { animation-delay: 20ms; }
+.mobile-subbab-panel.visible .mobile-subbab-item:nth-child(3) { animation-delay: 40ms; }
+.mobile-subbab-panel.visible .mobile-subbab-item:nth-child(4) { animation-delay: 60ms; }
+.mobile-subbab-panel.visible .mobile-subbab-item:nth-child(5) { animation-delay: 80ms; }
+.mobile-subbab-panel.visible .mobile-subbab-item:nth-child(n+6) { animation-delay: 100ms; }
+
+/* Fallback for reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+    .subbab-list.visible .subbab-item,
+    .mobile-subbab-panel.visible .mobile-subbab-item {
+        animation-duration: 0.01ms;
+        animation-delay: 0;
+        opacity: 1;
+    }
 }
 
 .subbab-title {
@@ -539,6 +608,14 @@ body.student-body .badge-success {
     transition: all 0.2s ease;
     color: #2c3527;
     font-size: 0.95rem;
+}
+
+/* Animation fallback - Anime.js handles transform/opacity; remove after */
+.quiz-section[data-animate="true"] .quiz-option,
+.content-header[data-animate="true"],
+.material-content[data-animate="true"] {
+    opacity: 1;
+    transform: none;
 }
 
 .quiz-option:hover {

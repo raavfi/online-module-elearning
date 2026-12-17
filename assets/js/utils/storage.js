@@ -45,9 +45,10 @@ export async function getStudentProgress(studentId, _modules) {
 
     const progressMap = {};
     (progressData || []).forEach(progress => {
-        const moduleId = Number(progress.module_id);
-        const subModuleId = Number(progress.sub_module_id);
-        if (!Number.isFinite(moduleId) || !Number.isFinite(subModuleId)) return;
+        // Normalisasi key ke String untuk konsistensi dengan Supabase storage
+        const moduleId = String(progress.module_id);
+        const subModuleId = String(progress.sub_module_id);
+        if (!moduleId || !subModuleId) return;
         if (!progressMap[moduleId]) {
             progressMap[moduleId] = [];
         }
@@ -63,18 +64,6 @@ export async function getStudentProgress(studentId, _modules) {
 }
 
 export async function saveStudentProgress(studentId, moduleId, subModuleId, quizScore, passed) {
-<<<<<<< HEAD
-    const { data: existing, error: checkErr } = await supabase
-        .from('progress')
-        .select('id')
-        .eq('user_id', studentId)
-        .eq('module_id', String(moduleId))
-        .eq('sub_module_id', String(subModuleId))
-        .single();
-
-    if (checkErr && checkErr.code !== 'PGRST116') {
-        throw checkErr;
-=======
     try {
         const { data: existing, error: checkErr } = await supabase
             .from('progress')
@@ -122,32 +111,7 @@ export async function saveStudentProgress(studentId, moduleId, subModuleId, quiz
         syncProgressToSession(studentId, moduleId, subModuleId);
     } catch (err) {
         console.error('Error saving progress:', err);
->>>>>>> f3174bb (chore(repo): checkpoint before quiz re-attempt and motion updates)
     }
-
-    const record = {
-        user_id: studentId,
-        module_id: String(moduleId),
-        sub_module_id: String(subModuleId),
-        quiz_score: quizScore || 0,
-        passed: passed || false,
-        complete_at: new Date().toISOString()
-    };
-
-    if (existing) {
-        const { error: updateErr } = await supabase
-            .from('progress')
-            .update(record)
-            .eq('id', existing.id);
-        if (updateErr) throw updateErr;
-    } else {
-        const { error: insertErr } = await supabase
-            .from('progress')
-            .insert(record);
-        if (insertErr) throw insertErr;
-    }
-
-    syncProgressToSession(studentId, moduleId, subModuleId);
 }
 
 function syncProgressToSession(studentId, moduleId, subModuleId) {
@@ -157,11 +121,14 @@ function syncProgressToSession(studentId, moduleId, subModuleId) {
     if (!progressMap[studentId]) {
         progressMap[studentId] = {};
     }
-    if (!progressMap[studentId][moduleId]) {
-        progressMap[studentId][moduleId] = [];
+    // Normalisasi key ke String untuk konsistensi dengan Supabase
+    const strModuleId = String(moduleId);
+    const strSubModuleId = String(subModuleId);
+    if (!progressMap[studentId][strModuleId]) {
+        progressMap[studentId][strModuleId] = [];
     }
-    if (!progressMap[studentId][moduleId].includes(subModuleId)) {
-        progressMap[studentId][moduleId].push(subModuleId);
+    if (!progressMap[studentId][strModuleId].includes(strSubModuleId)) {
+        progressMap[studentId][strModuleId].push(strSubModuleId);
     }
     
     sessionStorage.setItem(STORAGE_KEYS.STUDENT_PROGRESS, JSON.stringify(progressMap));
@@ -184,26 +151,6 @@ export async function getProgressForStudent(studentId, moduleId, subModuleId) {
 
 // ===== QUIZ RESULTS =====
 
-<<<<<<< HEAD
-export async function saveQuizResult(studentId, moduleId, subModuleId, score, _totalQuestions, passed) {
-    const record = {
-        user_id: studentId,
-        module_id: String(moduleId),
-        sub_module_id: String(subModuleId),
-        quiz_score: score || 0,
-        passed: passed || false,
-        complete_at: new Date().toISOString()
-    };
-
-    const { error } = await supabase
-        .from('progress')
-        .upsert(record, {
-            onConflict: 'user_id,module_id,sub_module_id'
-        });
-
-    if (error) {
-        throw error;
-=======
 export async function saveQuizResult(studentId, moduleId, subModuleId, score, totalQuestions, passed) {
     try {
         // Cek record existing untuk best score & status lulus
@@ -250,10 +197,7 @@ export async function saveQuizResult(studentId, moduleId, subModuleId, score, to
         syncProgressToSession(studentId, moduleId, subModuleId);
     } catch (err) {
         console.error('Error saving quiz result:', err);
->>>>>>> f3174bb (chore(repo): checkpoint before quiz re-attempt and motion updates)
     }
-
-    syncProgressToSession(studentId, moduleId, subModuleId);
 }
 
 export async function getQuizResultsByStudent(studentId) {
@@ -300,13 +244,16 @@ export async function getAllQuizResults() {
 export function isSubModuleCompletedSync(studentId, moduleId, subModuleId) {
     const progressStr = sessionStorage.getItem(STORAGE_KEYS.STUDENT_PROGRESS);
     const progressMap = progressStr ? JSON.parse(progressStr) : {};
-    return progressMap[studentId]?.[moduleId]?.includes(subModuleId) || false;
+    const strModuleId = String(moduleId);
+    const strSubModuleId = String(subModuleId);
+    return progressMap[studentId]?.[strModuleId]?.includes(strSubModuleId) || false;
 }
 
 export function getModuleCompletionPercentageSync(studentId, moduleId, totalSubModules) {
     const progressStr = sessionStorage.getItem(STORAGE_KEYS.STUDENT_PROGRESS);
     const progressMap = progressStr ? JSON.parse(progressStr) : {};
-    const completed = progressMap[studentId]?.[moduleId]?.length || 0;
+    const strModuleId = String(moduleId);
+    const completed = progressMap[studentId]?.[strModuleId]?.length || 0;
     return Math.round((completed / totalSubModules) * 100);
 }
 

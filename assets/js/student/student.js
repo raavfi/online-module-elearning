@@ -30,34 +30,97 @@ const BOOK_SVG = `
     </svg>
 `;
 
+// Micro-motion helpers
+function shouldAnimate() {
+    return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function animateContentEntrance() {
+    if (!shouldAnimate() || typeof anime === 'undefined') return;
+    
+    const contentArea = document.getElementById('learning-content');
+    if (!contentArea) return;
+    
+    const targets = contentArea.querySelectorAll('.content-header, .material-content, .quiz-section');
+    if (targets.length === 0) return;
+    
+    anime({
+        targets,
+        translateY: [20, 0],
+        opacity: [0, 1],
+        easing: 'easeOutCubic',
+        duration: 350,
+        delay: anime.stagger(50, { start: 100 }),
+        complete: function() {
+            targets.forEach(el => el.style.transform = 'none');
+        }
+    });
+}
+
+function animateQuizOptions() {
+    if (!shouldAnimate() || typeof anime === 'undefined') return;
+    
+    const options = document.querySelectorAll('.quiz-option');
+    if (options.length === 0) return;
+    
+    anime({
+        targets: options,
+        translateY: [12, 0],
+        opacity: [0, 1],
+        easing: 'easeOutCubic',
+        duration: 300,
+        delay: anime.stagger(30),
+        complete: function() {
+            options.forEach(el => el.style.transform = 'none');
+        }
+    });
+}
+
+function animateSubModuleItems() {
+    if (!shouldAnimate()) return;
+    
+    // CSS-only animation: items already in DOM with class, use CSS transition
+    // Items animate on load via .subbab-item { opacity: 0; transform: translateY(8px); animation: fadeInUp 220ms ease-out forwards; }
+    // This avoids Anime.js timing issues
+}
+
 // Init
 async function init() {
     currentUser = getCurrentUser();
+    console.log('[student.js init] currentUser:', currentUser);
     
     // Redirect jika belum login atau bukan siswa
     if (!currentUser || currentUser.role !== 'student') {
-        window.location.href = 'index.html';
+        console.log('[student.js init] redirect to index.html');
+        window.location.replace('index.html');
         return;
     }
     
-    const studentNameEl = document.getElementById('student-name');
-    if (!studentNameEl) {
-        console.error('Student portal initialization failed: missing student-name element');
-        return;
-    }
-
-    studentNameEl.textContent = currentUser.name.toUpperCase();
-
-    try {
-        await getStudentProgress(currentUser.id, modules);
-    } catch (error) {
-        console.error('Failed to load student progress:', error);
-        window.alert('Progress belum dapat dimuat. Periksa koneksi Supabase lalu muat ulang halaman.');
+    // Set nama user di header
+    const nameEl = document.getElementById('student-name');
+    if (nameEl) {
+        nameEl.textContent = currentUser.name.toUpperCase();
+    } else {
+        console.error('[student.js init] #student-name element not found');
     }
     
     // Render module list dan content
+    if (modules.length === 0) {
+        console.warn('[student.js init] modules array kosong');
+        return;
+    }
+    
+    // Fetch & sync progress dari Supabase sebelum render
+    try {
+        await getStudentProgress(currentUser.id, modules);
+        console.log('[student.js init] progress synced from Supabase');
+    } catch (err) {
+        console.error('[student.js init] failed to fetch progress:', err);
+    }
+    
     loadFirstModule();
     renderModuleList();
+    animateSubModuleItems();
 }
 
 // Render daftar modul di sidebar (desktop) dan panel mobile
@@ -184,14 +247,15 @@ function renderMobileModuleList() {
         `;
     }).join('');
 
-    const expandedPanelHTML = expandedModule ? `
-        <div class="mobile-subbab-panel">
-            <div class="mobile-subbab-panel-title">Subbab &bull; ${expandedModule.title}</div>
+    // Panel selalu ada di DOM untuk transisi halus
+    const expandedPanelHTML = `
+        <div class="mobile-subbab-panel ${expandedModule ? 'visible' : ''}">
+            <div class="mobile-subbab-panel-title">${expandedModule ? `Subbab &bull; ${expandedModule.title}` : ''}</div>
             <div class="mobile-subbab-list">
-                ${renderMobileSubItems(expandedModule)}
+                ${expandedModule ? renderMobileSubItems(expandedModule) : ''}
             </div>
         </div>
-    ` : '';
+    `;
 
     mobileSection.innerHTML = `
         <div class="mobile-module-title">
@@ -210,8 +274,13 @@ function renderMobileModuleList() {
 
 // Toggle accordion bab (single-open, tidak mengganti materi aktif)
 window.toggleModuleExpand = function(moduleId) {
-    expandedModuleId = (expandedModuleId === moduleId) ? null : moduleId;
+    const wasExpanded = expandedModuleId === moduleId;
+    expandedModuleId = wasExpanded ? null : moduleId;
     renderModuleList();
+    // Animate sub items only when opening
+    if (!wasExpanded) {
+        animateSubModuleItems();
+    }
 };
 
 // Load modul pertama
@@ -251,6 +320,9 @@ window.loadModule = function(moduleId) {
     
     // Render ulang sidebar untuk update active & expanded state
     renderModuleList();
+    
+    // Trigger entrance animation
+    animateContentEntrance();
 };
 
 // Load sub modul
@@ -300,6 +372,13 @@ window.loadSubModule = function(moduleId, subModuleId) {
     
     // Render ulang sidebar untuk update active submodul state
     renderModuleList();
+    animateSubModuleItems();
+    
+    // Trigger entrance animation
+    animateContentEntrance();
+    if (currentSubModule.quiz) {
+        setTimeout(animateQuizOptions, 150);
+    }
 };
 
 // Render quiz section
@@ -393,25 +472,8 @@ window.submitQuiz = async function() {
     
     const passed = correctCount >= quiz.passingScore;
     
-<<<<<<< HEAD
-    // Simpan hasil
-    let saveError = null;
-    try {
-        await saveQuizResult(
-            currentUser.id,
-            currentModule.id,
-            currentSubModule.id,
-            correctCount,
-            questions.length,
-            passed
-        );
-    } catch (error) {
-        console.error('Failed to save quiz result:', error);
-        saveError = error;
-    }
-=======
     // Simpan hasil (dengan safe logic: preserve best score & lulus status)
-    await saveQuizResult(
+    const saveError = await saveQuizResult(
         currentUser.id,
         currentModule.id,
         currentSubModule.id,
@@ -419,7 +481,6 @@ window.submitQuiz = async function() {
         questions.length,
         passed
     );
->>>>>>> f3174bb (chore(repo): checkpoint before quiz re-attempt and motion updates)
     
     // Tampilkan hasil dengan konteks
     showQuizResult(correctCount, questions.length, passed);
@@ -446,11 +507,9 @@ window.submitQuiz = async function() {
 // Show quiz result
 async function showQuizResult(score, total, passed) {
     const resultDiv = document.getElementById('quiz-result');
-<<<<<<< HEAD
     if (!resultDiv) return;
-=======
-    const isCompletedBefore = isSubModuleCompleted(currentUser.id, currentModule.id, currentSubModule.id);
->>>>>>> f3174bb (chore(repo): checkpoint before quiz re-attempt and motion updates)
+    
+    const isCompletedBefore = isSubModuleCompletedSync(currentUser.id, currentModule.id, currentSubModule.id);
     
     // Jika sudah pernah lulus sebelumnya
     if (isCompletedBefore && !passed) {
@@ -683,4 +742,4 @@ window.selectMobileSubModule = function(moduleId, subModuleId) {
 };
 
 // Start app
-init();
+document.addEventListener('DOMContentLoaded', init);

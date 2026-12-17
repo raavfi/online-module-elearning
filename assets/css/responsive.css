@@ -362,7 +362,7 @@
         justify-content: center;
         color: #4b744b;
         flex-shrink: 0;
-        transition: transform 0.2s ease;
+        transition: transform 240ms ease;
     }
 
     .mobile-bab-card.expanded .mobile-bab-expand-icon {
@@ -377,7 +377,28 @@
     .mobile-subbab-panel {
         display: block;
         margin-top: 0.15rem;
+        opacity: 0;
+        max-height: 0;
+        overflow: hidden;
+        transition: opacity 240ms ease, max-height 240ms ease;
     }
+    
+    .mobile-subbab-panel.visible {
+        opacity: 1;
+        max-height: 500px;
+        overflow: visible;
+    }
+    
+    .mobile-subbab-panel:not(.visible) .mobile-subbab-item {
+        animation: fadeOutDown 240ms ease forwards;
+    }
+    
+    .mobile-subbab-panel:not(.visible) .mobile-subbab-item:nth-child(1) { animation-delay: 0ms; }
+    .mobile-subbab-panel:not(.visible) .mobile-subbab-item:nth-child(2) { animation-delay: 20ms; }
+    .mobile-subbab-panel:not(.visible) .mobile-subbab-item:nth-child(3) { animation-delay: 40ms; }
+    .mobile-subbab-panel:not(.visible) .mobile-subbab-item:nth-child(4) { animation-delay: 60ms; }
+    .mobile-subbab-panel:not(.visible) .mobile-subbab-item:nth-child(5) { animation-delay: 80ms; }
+    .mobile-subbab-panel:not(.visible) .mobile-subbab-item:nth-child(n+6) { animation-delay: 100ms; }
 
     .mobile-subbab-panel-title {
         font-size: 0.78rem;
