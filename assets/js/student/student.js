@@ -243,6 +243,7 @@ window.loadModule = function(moduleId) {
             </div>
         `;
         currentSubModule = null;
+        window.scrollTo(0, 0);
     } else if (currentModule.subModules.length > 0) {
         // Load sub modul pertama
         loadSubModule(currentModule.id, currentModule.subModules[0].id);
@@ -295,6 +296,7 @@ window.loadSubModule = function(moduleId, subModuleId) {
     
     // Reset quiz answers
     quizAnswers = {};
+    window.scrollTo(0, 0);
     
     // Render ulang sidebar untuk update active submodul state
     renderModuleList();
@@ -391,6 +393,7 @@ window.submitQuiz = async function() {
     
     const passed = correctCount >= quiz.passingScore;
     
+<<<<<<< HEAD
     // Simpan hasil
     let saveError = null;
     try {
@@ -406,8 +409,19 @@ window.submitQuiz = async function() {
         console.error('Failed to save quiz result:', error);
         saveError = error;
     }
+=======
+    // Simpan hasil (dengan safe logic: preserve best score & lulus status)
+    await saveQuizResult(
+        currentUser.id,
+        currentModule.id,
+        currentSubModule.id,
+        correctCount,
+        questions.length,
+        passed
+    );
+>>>>>>> f3174bb (chore(repo): checkpoint before quiz re-attempt and motion updates)
     
-    // Tampilkan hasil
+    // Tampilkan hasil dengan konteks
     showQuizResult(correctCount, questions.length, passed);
 
     if (saveError) {
@@ -430,26 +444,63 @@ window.submitQuiz = async function() {
 };
 
 // Show quiz result
-function showQuizResult(score, total, passed) {
+async function showQuizResult(score, total, passed) {
     const resultDiv = document.getElementById('quiz-result');
+<<<<<<< HEAD
     if (!resultDiv) return;
+=======
+    const isCompletedBefore = isSubModuleCompleted(currentUser.id, currentModule.id, currentSubModule.id);
+>>>>>>> f3174bb (chore(repo): checkpoint before quiz re-attempt and motion updates)
     
-    resultDiv.innerHTML = `
-        <div class="quiz-result ${passed ? 'passed' : 'failed'}">
-            <div class="result-icon">${passed ? '✅' : '❌'}</div>
-            <div class="result-message">
-                ${passed ? 'Selamat! Anda Lulus!' : 'Belum Lulus, Coba Lagi!'}
-            </div>
-            <div class="result-score">
-                Skor: ${score} dari ${total}
-            </div>
-            ${!passed ? `
+    // Jika sudah pernah lulus sebelumnya
+    if (isCompletedBefore && !passed) {
+        resultDiv.innerHTML = `
+            <div class="quiz-result failed">
+                <div class="result-icon">ℹ️</div>
+                <div class="result-message">
+                    Skor kali ini lebih rendah dari syarat kelulusan
+                </div>
+                <div class="result-score">
+                    Skor: ${score} dari ${total}
+                </div>
+                <div class="result-note" style="margin-top: 1rem; padding: 0.75rem; background: rgba(76, 175, 80, 0.1); border-left: 3px solid #4CAF50; border-radius: 4px; color: #2c3527; font-size: 0.85rem;">
+                    ✓ Status kelulusan sebelumnya tetap tersimpan aman. Anda dapat mencoba lagi atau melanjutkan ke materi berikutnya.
+                </div>
                 <button class="btn btn-primary" onclick="retryQuiz()">
                     Coba Lagi
                 </button>
-            ` : ''}
-        </div>
-    `;
+            </div>
+        `;
+    } else if (passed) {
+        // Lulus kali ini
+        resultDiv.innerHTML = `
+            <div class="quiz-result passed">
+                <div class="result-icon">✅</div>
+                <div class="result-message">
+                    Selamat! Anda Lulus!
+                </div>
+                <div class="result-score">
+                    Skor: ${score} dari ${total}
+                </div>
+            </div>
+        `;
+    } else {
+        // Belum pernah lulus, attempt ini juga gagal
+        resultDiv.innerHTML = `
+            <div class="quiz-result failed">
+                <div class="result-icon">❌</div>
+                <div class="result-message">
+                    Belum Lulus, Coba Lagi!
+                </div>
+                <div class="result-score">
+                    Skor: ${score} dari ${total}
+                </div>
+                <button class="btn btn-primary" onclick="retryQuiz()">
+                    Coba Lagi
+                </button>
+            </div>
+        `;
+    }
 }
 
 // Retry quiz
