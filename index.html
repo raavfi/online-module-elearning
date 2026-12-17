@@ -3,10 +3,187 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="refresh" content="0; url=login.html">
-    <title>LMS - Learning Management System</title>
+    <title>E-Learning Kimia - Minyak Jelantah</title>
+    <meta name="description" content="Platform pembelajaran interaktif tentang kimia minyak dan pemanfaatan minyak jelantah">
+    <link rel="stylesheet" href="assets/css/landing.css">
 </head>
-<body>
-    <p>Redirecting to <a href="login.html">login</a>...</p>
+<body class="landing-body">
+    <!-- NAVBAR -->
+    <header class="landing-header">
+        <div class="header-left">
+            <div class="brand-icon">🧪</div>
+            <div class="brand-text">
+                <h1>E-Learning Kimia</h1>
+                <p>Minyak & Minyak Jelantah</p>
+            </div>
+        </div>
+        <div class="header-right">
+            <a href="#" class="landing-btn landing-btn-secondary" data-action="login">Masuk</a>
+            <a href="#" class="landing-btn landing-btn-primary" data-action="register">Daftar akun →</a>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="landing-hero">
+        <div class="hero-content">
+            <h1 class="hero-title">
+                Kenali Kimia Minyak & <span class="highlight">Minyak Jelantah</span>, Mulai dari Dasar
+            </h1>
+            <p class="hero-subtitle">
+                Memahami sifat kimia minyak goreng, proses perubahannya saat pemanasan berulang, dampak lingkungan dari pembuangan sembarangan, hingga peluang pengolahan minyak jelantah menjadi produk bernilai.
+            </p>
+            <div class="hero-buttons">
+                <a href="#" class="landing-btn landing-btn-primary" data-action="hero-register">Daftar akun siswa →</a>
+                <a href="#" class="landing-btn landing-btn-secondary" data-action="hero-login">Masuk</a>
+            </div>
+        </div>
+        <div class="hero-image">
+            <svg width="100%" height="100%" viewBox="0 0 400 480" xmlns="http://www.w3.org/2000/svg">
+                <!-- Background gradient -->
+                <defs>
+                    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#5d8a5d;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#4b744b;stop-opacity:1" />
+                    </linearGradient>
+                    <linearGradient id="oilGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" style="stop-color:#d4af37;stop-opacity:0.8" />
+                        <stop offset="100%" style="stop-color:#ffbf00;stop-opacity:0.9" />
+                    </linearGradient>
+                </defs>
+                
+                <!-- Background -->
+                <rect width="400" height="480" fill="url(#bgGrad)"/>
+                
+                <!-- Decorative circles -->
+                <circle cx="80" cy="100" r="40" fill="rgba(255,255,255,0.1)"/>
+                <circle cx="320" cy="380" r="60" fill="rgba(255,255,255,0.08)"/>
+                <circle cx="200" cy="240" r="120" fill="rgba(255,255,255,0.05)"/>
+                
+                <!-- Oil bottle illustration -->
+                <g transform="translate(150, 120)">
+                    <!-- Bottle body -->
+                    <rect x="20" y="80" width="60" height="140" rx="8" fill="rgba(255,255,255,0.9)"/>
+                    <!-- Bottle neck -->
+                    <rect x="35" y="50" width="30" height="30" fill="rgba(255,255,255,0.9)"/>
+                    <!-- Bottle cap -->
+                    <rect x="30" y="35" width="40" height="20" rx="4" fill="#2c3527"/>
+                    <!-- Oil inside -->
+                    <rect x="25" y="90" width="50" height="120" rx="6" fill="url(#oilGrad)"/>
+                    <!-- Label -->
+                    <rect x="30" y="140" width="40" height="30" fill="rgba(255,255,255,0.3)"/>
+                </g>
+                
+                <!-- Decorative elements -->
+                <text x="200" y="420" text-anchor="middle" font-size="48" fill="rgba(255,255,255,0.15)">🧪</text>
+                <text x="80" y="380" text-anchor="middle" font-size="36" fill="rgba(255,255,255,0.12)">🌿</text>
+                <text x="320" y="140" text-anchor="middle" font-size="36" fill="rgba(255,255,255,0.12)">♻️</text>
+            </svg>
+        </div>
+    </section>
+
+    <!-- FEATURE STRIP -->
+    <section class="feature-strip">
+        <div class="container">
+            <div class="feature-card">
+                <div class="icon">📚</div>
+                <h3>Materi Terstruktur</h3>
+                <p>Pembelajaran bertahap dari dasar hingga lanjutan</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">🎥</div>
+                <h3>Video Pembelajaran</h3>
+                <p>Konten visual interaktif mudah dipahami</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">✏️</div>
+                <h3>Kuis Interaktif</h3>
+                <p>Uji pemahaman dengan soal pilihan ganda</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">📊</div>
+                <h3>Progres Belajar</h3>
+                <p>Pantau perkembangan pembelajaran Anda</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- MATERI SECTION -->
+    <section class="materi-section">
+        <div class="section-header">
+            <h2>Materi Pembelajaran</h2>
+            <p>Dua topik utama untuk memahami kimia minyak jelantah secara menyeluruh</p>
+        </div>
+        <div class="materi-grid">
+            <div class="materi-card">
+                <span class="materi-number">01 · MODUL PERTAMA</span>
+                <h3>Mengenal Minyak Jelantah</h3>
+                <p>
+                    Memahami asal-usul minyak goreng bekas pakai, proses perubahan kimianya saat pemanasan berulang, dampak negatif bagi lingkungan jika dibuang sembarangan, serta pentingnya pengelolaan yang tepat untuk mengurangi pencemaran.
+                </p>
+            </div>
+            <div class="materi-card">
+                <span class="materi-number">02 · MODUL KEDUA</span>
+                <h3>Chemistry Corner</h3>
+                <p>
+                    Mendalami struktur kimia minyak dan lemak, reaksi yang terjadi saat proses penggorengan, perubahan sifat fisik dan kimia minyak jelantah, hingga peluang pengolahan lanjutan menjadi produk berguna seperti biodiesel dan sabun.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- STEPS SECTION -->
+    <section class="steps-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Belajar dalam Tiga Langkah</h2>
+                <p>Proses pembelajaran yang sederhana dan terstruktur</p>
+            </div>
+            <div class="steps-grid">
+                <div class="step-card">
+                    <div class="step-number">01</div>
+                    <h3 class="step-title">Pilih Materi</h3>
+                    <p class="step-desc">Mulai dari modul pertama atau lanjutkan ke topik yang ingin dipelajari</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">02</div>
+                    <h3 class="step-title">Pelajari Konten</h3>
+                    <p class="step-desc">Baca materi, tonton video, dan pahami konsep kimia secara interaktif</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">03</div>
+                    <h3 class="step-title">Kerjakan Kuis</h3>
+                    <p class="step-desc">Uji pemahaman dengan soal pilihan ganda dan lihat progres Anda</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA BANNER -->
+    <section class="cta-banner">
+        <div class="container">
+            <h2>Siap Mulai Belajar?</h2>
+            <p>Daftar sekarang dan akses semua materi pembelajaran secara gratis</p>
+            <div class="cta-buttons">
+                <a href="#" class="landing-btn btn-white" data-action="cta-register">Daftar Akun Siswa →</a>
+                <a href="#" class="landing-btn btn-outline" data-action="cta-login">Sudah Punya Akun? Masuk</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="landing-footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <h3>E-Learning Kimia</h3>
+                <p>Platform pembelajaran kimia minyak jelantah</p>
+            </div>
+            <div class="footer-links">
+                <a href="login.html">Masuk</a>
+                <a href="register.html">Daftar</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="assets/js/landing.js"></script>
 </body>
 </html>
