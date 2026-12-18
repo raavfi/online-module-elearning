@@ -172,7 +172,11 @@ body.landing-body {
     cursor: pointer;
     transition: all var(--transition-base);
     text-decoration: none;
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .landing-btn-primary {
@@ -709,6 +713,24 @@ body.landing-body {
         width: 32px;
         height: 32px;
         font-size: 1.1rem;
+    }
+    
+    .brand-text h1 {
+        font-size: 1rem;
+        line-height: 1.2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 120px;
+    }
+    
+    .landing-header .header-right {
+        gap: 6px;
+    }
+    
+    .landing-header .header-right .landing-btn {
+        padding: 7px 12px;
+        font-size: 0.8rem;
     }
     
     .landing-btn {
