@@ -7,6 +7,9 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Setup button handlers
     setupButtons();
+    
+    // Setup scroll reveal animations
+    setupScrollReveal();
 });
 
 function setupButtons() {
@@ -63,4 +66,37 @@ function setupButtons() {
             window.location.href = 'login.html';
         });
     }
+}
+
+function setupScrollReveal() {
+    // Skip if prefers-reduced-motion is enabled
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        // Show all reveal elements immediately
+        const revealElements = document.querySelectorAll('.reveal');
+        revealElements.forEach(el => {
+            el.classList.add('visible');
+        });
+        return;
+    }
+    
+    const revealElements = document.querySelectorAll('.reveal');
+    
+    // Create IntersectionObserver
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+                // Trigger animation
+                entry.target.classList.add('visible');
+                // Unobserve to prevent re-animation
+                observer.unobserve(entry.target);
+            }
+        });
+    }, {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px' // Trigger slightly before full visibility
+    });
+    
+    revealElements.forEach((el) => {
+        observer.observe(el);
+    });
 }

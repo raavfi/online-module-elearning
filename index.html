@@ -52,7 +52,7 @@
                 </defs>
                 
                 <!-- Background -->
-                <rect width="400" height="480" fill="url(#bgGrad)"/>
+                <rect width="400" height="480" rx="20" fill="url(#bgGrad)"/>
                 
                 <!-- Decorative circles -->
                 <circle cx="80" cy="100" r="40" fill="rgba(255,255,255,0.1)"/>
@@ -84,23 +84,49 @@
     <!-- FEATURE STRIP -->
     <section class="feature-strip">
         <div class="container">
-            <div class="feature-card">
-                <div class="icon">📚</div>
+            <div class="feature-card reveal" style="--index: 0">
+                <div class="icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                        <line x1="8" y1="6" x2="16" y2="6"></line>
+                        <line x1="8" y1="10" x2="16" y2="10"></line>
+                    </svg>
+                </div>
                 <h3>Materi Terstruktur</h3>
                 <p>Pembelajaran bertahap dari dasar hingga lanjutan</p>
             </div>
-            <div class="feature-card">
-                <div class="icon">🎥</div>
+            <div class="feature-card reveal" style="--index: 1">
+                <div class="icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                        <polygon points="10 9 15 12 10 15 10 9"></polygon>
+                    </svg>
+                </div>
                 <h3>Video Pembelajaran</h3>
                 <p>Konten visual interaktif mudah dipahami</p>
             </div>
-            <div class="feature-card">
-                <div class="icon">✏️</div>
+            <div class="feature-card reveal" style="--index: 2">
+                <div class="icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                        <line x1="7" y1="10" x2="7" y2="10.01"></line>
+                        <line x1="11" y1="10" x2="11" y2="10.01"></line>
+                        <line x1="15" y1="10" x2="15" y2="10.01"></line>
+                        <line x1="7" y1="14" x2="7" y2="14.01"></line>
+                        <line x1="11" y1="14" x2="11" y2="14.01"></line>
+                        <line x1="15" y1="14" x2="15" y2="14.01"></line>
+                    </svg>
+                </div>
                 <h3>Kuis Interaktif</h3>
                 <p>Uji pemahaman dengan soal pilihan ganda</p>
             </div>
-            <div class="feature-card">
-                <div class="icon">📊</div>
+            <div class="feature-card reveal" style="--index: 3">
+                <div class="icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                    </svg>
+                </div>
                 <h3>Progres Belajar</h3>
                 <p>Pantau perkembangan pembelajaran Anda</p>
             </div>
@@ -114,14 +140,14 @@
             <p>Dua topik utama untuk memahami kimia minyak jelantah secara menyeluruh</p>
         </div>
         <div class="materi-grid">
-            <div class="materi-card">
+            <div class="materi-card reveal" style="--index: 0">
                 <span class="materi-number">01 · MODUL PERTAMA</span>
                 <h3>Mengenal Minyak Jelantah</h3>
                 <p>
                     Memahami asal-usul minyak goreng bekas pakai, proses perubahan kimianya saat pemanasan berulang, dampak negatif bagi lingkungan jika dibuang sembarangan, serta pentingnya pengelolaan yang tepat untuk mengurangi pencemaran.
                 </p>
             </div>
-            <div class="materi-card">
+            <div class="materi-card reveal" style="--index: 1">
                 <span class="materi-number">02 · MODUL KEDUA</span>
                 <h3>Chemistry Corner</h3>
                 <p>
@@ -139,17 +165,17 @@
                 <p>Proses pembelajaran yang sederhana dan terstruktur</p>
             </div>
             <div class="steps-grid">
-                <div class="step-card">
+                <div class="step-card reveal" style="--index: 0">
                     <div class="step-number">01</div>
                     <h3 class="step-title">Pilih Materi</h3>
                     <p class="step-desc">Mulai dari modul pertama atau lanjutkan ke topik yang ingin dipelajari</p>
                 </div>
-                <div class="step-card">
+                <div class="step-card reveal" style="--index: 1">
                     <div class="step-number">02</div>
                     <h3 class="step-title">Pelajari Konten</h3>
                     <p class="step-desc">Baca materi, tonton video, dan pahami konsep kimia secara interaktif</p>
                 </div>
-                <div class="step-card">
+                <div class="step-card reveal" style="--index: 2">
                     <div class="step-number">03</div>
                     <h3 class="step-title">Kerjakan Kuis</h3>
                     <p class="step-desc">Uji pemahaman dengan soal pilihan ganda dan lihat progres Anda</p>
@@ -160,7 +186,7 @@
 
     <!-- CTA BANNER -->
     <section class="cta-banner">
-        <div class="container">
+        <div class="container reveal">
             <h2>Siap Mulai Belajar?</h2>
             <p>Daftar sekarang dan akses semua materi pembelajaran secara gratis</p>
             <div class="cta-buttons">

@@ -97,6 +97,18 @@ body.landing-body {
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
     }
+    
+    /* Show elements immediately without animation */
+    .hero-content .hero-badge,
+    .hero-content .hero-title,
+    .hero-content .hero-subtitle,
+    .hero-content .hero-buttons,
+    .hero-image,
+    .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        animation: none !important;
+    }
 }
 
 /* ===== NAVBAR ===== */
@@ -174,6 +186,12 @@ body.landing-body {
     box-shadow: var(--shadow-md);
 }
 
+.landing-btn-secondary:hover {
+    background: var(--color-primary-light);
+    color: var(--color-primary-dark);
+    transform: translateY(-2px);
+}
+
 .landing-btn-secondary {
     background: transparent;
     color: var(--color-text);
@@ -184,6 +202,56 @@ body.landing-body {
     background: var(--color-primary-light);
     color: var(--color-primary-dark);
 }
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(24px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-8px);
+    }
+}
+
+/* Hero entrance animations */
+.hero-content .hero-badge { opacity: 0; animation: fadeInUp 0.6s ease forwards; animation-delay: 0.1s; }
+.hero-content .hero-title { opacity: 0; animation: fadeInUp 0.6s ease forwards; animation-delay: 0.2s; }
+.hero-content .hero-subtitle { opacity: 0; animation: fadeInUp 0.6s ease forwards; animation-delay: 0.3s; }
+.hero-content .hero-buttons { opacity: 0; animation: fadeInUp 0.6s ease forwards; animation-delay: 0.4s; }
+
+/* Hero image floating animation */
+.hero-image {
+    opacity: 0;
+    animation: fadeInUp 0.6s ease forwards 0.3s, float 4s ease-in-out infinite 0.9s;
+}
+
+/* Scroll reveal animations */
+.reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Stagger delays for cards */
+.feature-card.reveal { transition-delay: calc(var(--index, 0) * 0.1s); }
+.materi-card.reveal { transition-delay: calc(var(--index, 0) * 0.15s); }
+.step-card.reveal { transition-delay: calc(var(--index, 0) * 0.15s); }
 
 /* ===== HERO SECTION ===== */
 .landing-hero {
@@ -247,7 +315,7 @@ body.landing-body {
 .hero-image {
     position: relative;
     height: 480px;
-    border-radius: var(--border-radius-lg);
+    border-radius: 24px;
     overflow: hidden;
     box-shadow: var(--shadow-lg);
 }
@@ -279,20 +347,24 @@ body.landing-body {
     padding: var(--spacing-lg);
     border-radius: var(--border-radius-lg);
     background: var(--color-cream-light);
+    transition: transform var(--transition-base), box-shadow var(--transition-base);
+}
+
+.feature-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
 }
 
 .feature-card .icon {
     width: 56px;
     height: 56px;
     margin: 0 auto 16px;
-    background: var(--color-primary-light);
-    color: var(--color-primary-dark);
+    background: #e3ede3;
+    color: #3d5e3d;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.5rem;
-    font-weight: 700;
 }
 
 .feature-card h3 {
@@ -403,6 +475,12 @@ body.landing-body {
     border-radius: var(--border-radius-lg);
     padding: var(--spacing-xl);
     position: relative;
+    transition: transform var(--transition-base), box-shadow var(--transition-base);
+}
+
+.step-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
 }
 
 .step-card .step-number {
