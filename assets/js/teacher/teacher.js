@@ -7,6 +7,11 @@ import { getCurrentUser, clearCurrentUser, getAllQuizResults } from '../utils/st
 import { getAllStudents } from '../data/users.js';
 import { modules, getSubModuleById } from '../data/modules.js';
 
+// SVG icons
+const CHECK_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+const CROSS_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
+const INFO_SVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="8"></line></svg>`;
+
 let currentUser = null;
 let allStudents = [];
 let allResults = [];
@@ -103,7 +108,7 @@ function renderActivityTable() {
         tbody.innerHTML = `
             <tr>
                 <td colspan="7" class="empty-state">
-                    <div class="empty-state-icon">📊</div>
+                    <div class="empty-state-icon">${INFO_SVG}</div>
                     <div class="empty-state-message">Belum ada aktivitas quiz</div>
                 </td>
             </tr>
@@ -140,7 +145,7 @@ function renderActivityTable() {
                 <td data-label="Skor">${scoreText}</td>
                 <td data-label="Status">
                     <span class="status-${result.passed ? 'passed' : 'failed'}">
-                        ${result.passed ? '✓ Lulus' : '✗ Tidak Lulus'}
+                        ${result.passed ? CHECK_SVG + ' Lulus' : CROSS_SVG + ' Tidak Lulus'}
                     </span>
                 </td>
                 <td data-label="Waktu">${isNaN(date.getTime()) ? '-' : formatDate(date)}</td>

@@ -23,10 +23,54 @@ const CHEVRON_SVG = `
     </svg>
 `;
 
+const CHECK_SVG = `
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>
+`;
+
 const BOOK_SVG = `
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
         <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+    </svg>
+`;
+
+const INFO_SVG = `
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="16" x2="12" y2="12"></line>
+        <line x1="12" y1="8" x2="12" y2="8"></line>
+    </svg>
+`;
+
+const SUCCESS_SVG = `
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+    </svg>
+`;
+
+const LOCK_SVG = `
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+    </svg>
+`;
+
+const CHEMISTRY_SVG = `
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
+    </svg>
+`;
+
+const QUIZ_SVG = `
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+        <polyline points="14 2 14 8 20 8"></polyline>
+        <line x1="16" y1="13" x2="8" y2="13"></line>
+        <line x1="16" y1="17" x2="8" y2="17"></line>
+        <polyline points="10 9 9 9 8 9"></polyline>
     </svg>
 `;
 
@@ -143,7 +187,7 @@ function renderSidebarList() {
                 <button type="button" class="bab-pill ${isActiveDirect ? 'active' : ''} ${module.locked ? 'locked' : ''}"
                         onclick="${module.locked ? '' : `loadModule(${module.id})`}"
                         ${module.locked ? 'disabled' : ''}>
-                    <span class="bab-title">${module.locked ? '🔒 ' : ''}${module.title}</span>
+                    <span class="bab-title">${module.locked ? LOCK_SVG : ''}${module.title}</span>
                     <span class="bab-subtitle">${module.description}</span>
                 </button>
             `;
@@ -160,7 +204,7 @@ function renderSidebarList() {
             return `
                 <button type="button" class="subbab-item ${isSubActive ? 'active' : ''} ${isCompleted ? 'completed' : ''}"
                         onclick="event.stopPropagation(); loadSubModule(${module.id}, ${sub.id})">
-                    <span class="subbab-indicator">${isCompleted ? '✓' : ''}</span>
+                    <span class="subbab-indicator">${isCompleted ? CHECK_SVG : ''}</span>
                     <span class="subbab-title">${sub.title}</span>
                 </button>
             `;
@@ -172,7 +216,7 @@ function renderSidebarList() {
                         aria-expanded="${isExpanded}"
                         onclick="${module.locked ? '' : `toggleModuleExpand(${module.id})`}"
                         ${module.locked ? 'disabled' : ''}>
-                    <span class="bab-title">${module.locked ? '🔒 ' : ''}${module.title}</span>
+                    <span class="bab-title">${module.locked ? LOCK_SVG : ''}${module.title}</span>
                     <span class="bab-subtitle">${module.description}</span>
                     <span class="bab-expand-icon">${CHEVRON_SVG}</span>
                 </button>
@@ -194,7 +238,7 @@ function renderMobileSubItems(module) {
         return `
             <button type="button" class="mobile-subbab-item ${isSubActive ? 'active' : ''} ${isCompleted ? 'completed' : ''}"
                     onclick="selectMobileSubModule(${module.id}, ${sub.id})">
-                <span class="subbab-indicator">${isCompleted ? '✓' : ''}</span>
+                <span class="subbab-indicator">${isCompleted ? CHECK_SVG : ''}</span>
                 <span class="mobile-subbab-title">${sub.title}</span>
             </button>
         `;
@@ -303,7 +347,7 @@ window.loadModule = function(moduleId) {
             <div class="content-header">
                 <h1 class="content-title">${currentModule.title}</h1>
                 <div class="content-meta">
-                    <span>📚 ${currentModule.description}</span>
+                    <span>${BOOK_SVG} ${currentModule.description}</span>
                 </div>
             </div>
             
@@ -354,8 +398,8 @@ window.loadSubModule = function(moduleId, subModuleId) {
         <div class="content-header">
             <h1 class="content-title">${currentSubModule.title}</h1>
             <div class="content-meta">
-                <span>📚 ${currentModule.title}</span>
-                ${isCompleted ? '<span class="badge badge-success">✓ Selesai</span>' : ''}
+                <span>${BOOK_SVG} ${currentModule.title}</span>
+                ${isCompleted ? `<span class="badge badge-success">${CHECK_SVG} Selesai</span>` : ''}
             </div>
         </div>
         
@@ -390,7 +434,7 @@ function renderQuizSection() {
     return `
         <div class="quiz-section">
             <div class="quiz-header">
-                <h2 class="quiz-title">📝 Quiz</h2>
+                <h2 class="quiz-title">${QUIZ_SVG} Quiz</h2>
                 <p class="quiz-description">
                     Jawab ${quiz.passingScore} dari ${quiz.questions.length} soal dengan benar untuk melanjutkan
                 </p>
@@ -515,7 +559,7 @@ async function showQuizResult(score, total, passed) {
     if (isCompletedBefore && !passed) {
         resultDiv.innerHTML = `
             <div class="quiz-result failed">
-                <div class="result-icon">ℹ️</div>
+                <div class="result-icon">${INFO_SVG}</div>
                 <div class="result-message">
                     Skor kali ini lebih rendah dari syarat kelulusan
                 </div>
@@ -523,7 +567,7 @@ async function showQuizResult(score, total, passed) {
                     Skor: ${score} dari ${total}
                 </div>
                 <div class="result-note" style="margin-top: 1rem; padding: 0.75rem; background: rgba(76, 175, 80, 0.1); border-left: 3px solid #4CAF50; border-radius: 4px; color: #2c3527; font-size: 0.85rem;">
-                    ✓ Status kelulusan sebelumnya tetap tersimpan aman. Anda dapat mencoba lagi atau melanjutkan ke materi berikutnya.
+                    ${CHECK_SVG} Status kelulusan sebelumnya tetap tersimpan aman. Anda dapat mencoba lagi atau melanjutkan ke materi berikutnya.
                 </div>
                 <button class="btn btn-primary" onclick="retryQuiz()">
                     Coba Lagi
@@ -534,7 +578,7 @@ async function showQuizResult(score, total, passed) {
         // Lulus kali ini
         resultDiv.innerHTML = `
             <div class="quiz-result passed">
-                <div class="result-icon">✅</div>
+                <div class="result-icon">${SUCCESS_SVG}</div>
                 <div class="result-message">
                     Selamat! Anda Lulus!
                 </div>
@@ -547,7 +591,7 @@ async function showQuizResult(score, total, passed) {
         // Belum pernah lulus, attempt ini juga gagal
         resultDiv.innerHTML = `
             <div class="quiz-result failed">
-                <div class="result-icon">❌</div>
+                <div class="result-icon">${CROSS_SVG}</div>
                 <div class="result-message">
                     Belum Lulus, Coba Lagi!
                 </div>
