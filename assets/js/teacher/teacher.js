@@ -6,6 +6,7 @@
 import { getCurrentUser, clearCurrentUser, getAllQuizResults } from '../utils/storage.js';
 import { getAllStudents } from '../data/users.js';
 import { modules, getSubModuleById } from '../data/modules.js';
+import { supabase } from '../utils/supabase.js';
 
 // SVG icons
 const CHECK_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
@@ -187,7 +188,11 @@ function formatDate(date) {
 // Logout function
 window.logout = async function() {
     clearCurrentUser();
-    await supabase.auth.signOut();
+    try {
+        await supabase.auth.signOut();
+    } catch (e) {
+        console.warn('Supabase signOut error (non-blocking):', e.message);
+    }
     window.location.href = 'index.html';
 };
 

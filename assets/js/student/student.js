@@ -10,6 +10,7 @@ import {
     saveQuizResult,
     isSubModuleCompletedSync
 } from '../utils/storage.js';
+import { supabase } from '../utils/supabase.js';
 
 let currentUser = null;
 let currentModule = null;
@@ -663,7 +664,11 @@ function renderNavigation() {
 // Logout function
 window.logout = async function() {
     clearCurrentUser();
-    await supabase.auth.signOut();
+    try {
+        await supabase.auth.signOut();
+    } catch (e) {
+        console.warn('Supabase signOut error (non-blocking):', e.message);
+    }
     window.location.href = 'index.html';
 };
 
