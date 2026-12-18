@@ -661,9 +661,10 @@ function renderNavigation() {
 }
 
 // Logout function
-window.logout = function() {
+window.logout = async function() {
     clearCurrentUser();
-    window.location.href = 'login.html';
+    await supabase.auth.signOut();
+    window.location.href = 'index.html';
 };
 
 // Handle Prev/Next navigation (lintas module)
