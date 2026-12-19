@@ -208,6 +208,11 @@ body.landing-body {
     color: var(--color-primary-dark);
 }
 
+.landing-btn:focus-visible {
+    outline: 3px solid var(--color-primary-dark);
+    outline-offset: 2px;
+}
+
 /* ===== ANIMATIONS ===== */
 @keyframes fadeInUp {
     from {
@@ -323,6 +328,7 @@ body.landing-body {
     border-radius: 24px;
     overflow: hidden;
     box-shadow: var(--shadow-lg);
+    aspect-ratio: 400 / 480;
 }
 
 .hero-image img {
@@ -741,6 +747,10 @@ body.landing-body {
     
     .hero-title {
         font-size: 1.75rem;
+    }
+    
+    .hero-subtitle {
+        margin-bottom: 28px;
     }
     
     .hero-buttons .landing-btn {
